@@ -14,6 +14,7 @@ use App\Models\constructionobjects;
 use App\Models\propertiesdatadictionaries;
 use App\Models\referencedocuments;
 use App\Support\Lineage;
+use App\Support\Lang as Lg;
 use Carbon\Carbon;
 
 class ProductdatatemplatesController extends Controller
@@ -164,6 +165,109 @@ class ProductdatatemplatesController extends Controller
         $allpdts = $lineages->flatMap(fn($rows) => Lineage::publicVersions($rows))->values();
 
         return view('dashboard', compact('latestPDT', 'categories', 'allpdts', 'drafts'));
+    }
+
+    /**
+     * GET /dashboard/hierarchy — the PDT list as an interactive tree.
+     *
+     * Same rows as the dashboard (one public head per lineage), arranged by the
+     * IsSubtypeOf relations of the relationship store (EN ISO 23387:2025 R-23387-7).
+     * Relations key on GUID, so each node is a lineage and its parent is the lineage it
+     * is a subtype of. A lineage whose parent is not on the list becomes a root.
+     */
+    public function hierarchy()
+    {
+        $lineages = DB::table('productdatatemplates')->get()->groupBy('GUID');
+        $heads = $lineages->map(fn($rows) => Lineage::publicHead($rows));
+        $drafts = $lineages->map(fn($rows) => Lineage::versionDraft($rows))->filter();
+        $isAdmin = Auth::check() && Auth::user()->isAdmin == 1;
+
+        $rels = \App\Models\EntityRelationship::where('sourceEntityType', \App\Models\EntityRelationship::TYPE_PDT)
+            ->where('targetEntityType', \App\Models\EntityRelationship::TYPE_PDT)
+            ->whereIn('relationType', [
+                \App\Models\EntityRelationship::REL_IS_SUBTYPE_OF,
+                \App\Models\EntityRelationship::REL_HAS_PART,
+            ])
+            ->orderBy('position')
+            ->get();
+
+        $parentOf = [];
+        $partsOf = [];
+        foreach ($rels as $r) {
+            if (!$heads->has($r->sourceGuid) || !$heads->has($r->targetGuid)) continue;
+            if ($r->relationType === \App\Models\EntityRelationship::REL_IS_SUBTYPE_OF) {
+                $parentOf[$r->sourceGuid] ??= $r->targetGuid;   // 0..1 by the standard
+            } else {
+                $partsOf[$r->sourceGuid][] = $r->targetGuid;
+            }
+        }
+
+        // Break any cycle defensively: walk up from each node, and cut the edge that
+        // would revisit a lineage, so the page always gets a tree.
+        foreach (array_keys($parentOf) as $guid) {
+            $seen = [$guid => true];
+            $cur = $guid;
+            while (isset($parentOf[$cur])) {
+                $next = $parentOf[$cur];
+                if (isset($seen[$next])) { unset($parentOf[$cur]); break; }
+                $seen[$next] = true;
+                $cur = $next;
+            }
+        }
+
+        $versionsByGuid = $lineages->map(fn($rows) => Lineage::publicVersions($rows));
+
+        $nodes = $heads->map(function ($pdt, $guid) use ($parentOf, $partsOf, $versionsByGuid, $drafts, $isAdmin) {
+            $image = is_file(public_path('img/' . $pdt->pdtNameEn . '.png'))
+                ? asset('img/' . $pdt->pdtNameEn . '.png') : null;
+
+            $others = collect($versionsByGuid[$guid] ?? [])
+                ->filter(fn($v) => $v->Id != $pdt->Id)
+                ->sortByDesc(fn($v) => [(int) $v->versionNumber, (int) $v->revisionNumber])
+                ->map(fn($v) => [
+                    'label'  => 'V' . $v->versionNumber . '.' . $v->revisionNumber,
+                    'status' => $v->status,
+                    'url'    => route('pdtsdownload', ['pdtID' => $v->Id]),
+                ])->values();
+
+            $admin = [];
+            if ($isAdmin) {
+                if ($pdt->status === 'Preview') {
+                    $admin[] = ['label' => 'Edit draft', 'url' => route('admin.previews.editor', ['pdt' => $pdt->Id])];
+                } elseif ($drafts->has($guid)) {
+                    $admin[] = ['label' => 'Continue new-version draft', 'url' => route('admin.previews.editor', ['pdt' => $drafts[$guid]->Id])];
+                } else {
+                    $admin[] = ['label' => 'Create new version', 'url' => route('admin.pdt.newVersion', ['pdt' => $pdt->Id])];
+                }
+                if ($pdt->status === 'Active') {
+                    $admin[] = ['label' => 'Quick fix (no new version)', 'url' => route('admin.pdt.activeEdit', ['pdt' => $pdt->Id])];
+                }
+            }
+
+            return [
+                'id'          => (int) $pdt->Id,
+                'guid'        => $guid,
+                'parent'      => $parentOf[$guid] ?? null,
+                'parts'       => $partsOf[$guid] ?? [],
+                'name'        => (string) (Lg::f($pdt, 'pdtName') ?? ''),
+                'altName'     => (string) ((Lg::isEn() ? $pdt->pdtNamePt : $pdt->pdtNameEn) ?? ''),
+                'description' => (string) (Lg::f($pdt, 'description') ?? ''),
+                'category'    => (string) $pdt->category,
+                'categoryLabel' => Lg::t((string) $pdt->category),
+                'version'     => 'V' . $pdt->versionNumber . '.' . $pdt->revisionNumber,
+                'status'      => $pdt->status,
+                'image'       => $image,
+                'urls'        => [
+                    'view'     => route('pdtsdownload', ['pdtID' => $pdt->Id]),
+                    'review'   => route('pdtssurvey', ['pdtID' => $pdt->Id]),
+                    'metadata' => \App\Services\UriService::buildLink('dt', $pdt),
+                ],
+                'otherVersions' => $others,
+                'admin'       => $admin,
+            ];
+        })->values();
+
+        return view('pdthierarchy', compact('nodes'));
     }
 
 

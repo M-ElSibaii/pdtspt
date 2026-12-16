@@ -1,7 +1,23 @@
 <x-app-layout>
     <div style="background-color: white;">
         <div class="container sm:max-w-full py-9" x-data="{ search: '', selectedCategories: [], showCategories: false }">
-            <h1>{{ Lg::t('Os Modelos de Dados dos Produtos') }}</h1>
+            <style>
+                .pdt-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+                .pdt-title-row h1 { margin-bottom: 0; }
+                .pdt-title-row a.pdt-hier-btn { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0;
+                    color: #1e293b; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,.05); transition: all .18s; }
+                .pdt-title-row a.pdt-hier-btn:hover { border-color: #334155; color: #0f172a; text-decoration: none; transform: translateY(-1px); box-shadow: 0 10px 22px -12px rgba(15,23,42,.45); }
+                .pdt-title-row a.pdt-hier-btn .pdt-hier-ic { width: 32px; height: 32px; border-radius: 9px; background: #334155; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; transition: background .18s; }
+                .pdt-title-row a.pdt-hier-btn:hover .pdt-hier-ic { background: #6366f1; }
+                .pdt-title-row a.pdt-hier-btn small { display: block; font-size: 11px; font-weight: 400; color: #64748b; line-height: 1.2; }
+            </style>
+            <div class="pdt-title-row">
+                <h1>{{ Lg::t('Os Modelos de Dados dos Produtos') }}</h1>
+                <a href="{{ route('pdts.hierarchy') }}" class="pdt-hier-btn">
+                    <span class="pdt-hier-ic"><i class="fas fa-sitemap"></i></span>
+                    <span>{{ Lg::t('Explorar hierarquia') }}<small>{{ Lg::t('Ver os PDTs em árvore') }}</small></span>
+                </a>
+            </div>
 
             @if (Auth::check() && Auth::user()->isAdmin == 1)
                 <div class="my-3 flex flex-wrap gap-2">

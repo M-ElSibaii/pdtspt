@@ -72,6 +72,10 @@ Route::get('/dashboard', [ProductdatatemplatesController::class, 'getLatestPDTs'
     return view('dashboard');
 })->name('dashboard');
 
+// The PDT list as an interactive IsSubtypeOf tree (pan / zoom / search).
+Route::get('/dashboard/hierarchy', [ProductdatatemplatesController::class, 'hierarchy'])
+    ->name('pdts.hierarchy');
+
 Route::get('/pdtsdownload/{pdtID}', [GroupofpropertiesController::class, 'getGroupOfProperties'])
     ->name('pdtsdownload');
 
