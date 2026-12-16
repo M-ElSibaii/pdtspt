@@ -4,7 +4,6 @@
             || ($v->versionNumber == $propdd->versionNumber && $v->revisionNumber < $propdd->revisionNumber);
         $isLater = fn($v) => $v->versionNumber > $propdd->versionNumber
             || ($v->versionNumber == $propdd->versionNumber && $v->revisionNumber > $propdd->revisionNumber);
-        $hasDoc = is_object($referencedocument) && $referencedocument->rdName !== 'n/a';
 
         // bSDD link, if relationToOtherDataDictionaries names one.
         $bsddUrl = null;
@@ -68,18 +67,6 @@
                         <tr>
                             <th>{{ Lg::t('Estado') }}</th>
                             <td>{{$propdd->status}}</td>
-                        </tr>
-                        <tr>
-                            <th>{{ Lg::t('Documento de referência') }}</th>
-                            <td class="p-1.5">
-                                @if ($hasDoc)
-                                <a href="{{ Uri::buildLink('doc', $referencedocument) }}">
-                                    <p title="{{ $referencedocument->title }}">{{ $referencedocument->rdName }}</p>
-                                </a>
-                                @else
-                                <span>n/a</span>
-                                @endif
-                            </td>
                         </tr>
                         <tr>
                             <th>{{ Lg::t('Data de criação') }}</th>
@@ -229,6 +216,7 @@
                     <tr>
                         <th style="text-align: left!important; width:25%">{{ Lg::t('Modelo de dados') }}</th>
                         <th style="text-align: left!important;">{{ Lg::t('Descrição da propriedade') }}</th>
+                        <th style="text-align: left!important; width:25%">{{ Lg::t('Documento de referência') }}</th>
                     </tr>
 
                     @foreach ($propinpdts as $proppdts)
@@ -240,6 +228,14 @@
                         </td>
                         <td>
                             <a href="{{ Uri::buildLink('classprop', $proppdts) }}">{{ Lg::f($proppdts, 'description') }}</a>
+                        </td>
+                        <td>
+                            @php $rd = $refdocs->get($proppdts->referenceDocumentGUID); @endphp
+                            @if ($rd && $rd->rdName !== 'n/a')
+                            <a href="{{ Uri::buildLink('doc', $rd) }}" title="{{ $rd->title }}">{{ $rd->rdName }}</a>
+                            @else
+                            <span>n/a</span>
+                            @endif
                         </td>
                     </tr>
                     @endif

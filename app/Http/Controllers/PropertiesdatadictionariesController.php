@@ -21,16 +21,12 @@ class PropertiesdatadictionariesController extends Controller
 
         $propversions = propertiesdatadictionaries::where('GUID', $propdd->GUID)->get();
 
-        // Retrieve the latest referenceDocumentGUID
-        $referenceDocumentData = properties::where('propertyId', $propID)->latest()->first('referenceDocumentGUID');
+        // The reference document is recorded per template usage, so it can differ
+        // between product data templates: index the ones in use by GUID.
+        $refGuids = $propinpdts->pluck('referenceDocumentGUID')->filter()->unique()->all();
+        $refdocs = $refGuids ? referencedocuments::whereIn('GUID', $refGuids)->get()->keyBy('GUID') : collect();
 
-        // If referenceDocumentData is not null, extract GUID; otherwise, set as null
-        $referencedocumentGUID = $referenceDocumentData ? $referenceDocumentData->referenceDocumentGUID : null;
-
-        // Fetch the reference document only if a GUID was found
-        $referencedocument = $referencedocumentGUID ? referencedocuments::where('GUID', $referencedocumentGUID)->first() : 'n/a';
-
-        return view('datadictionaryview', compact('propdd', 'propinpdts', 'pdts', 'propversions', 'referencedocument'));
+        return view('datadictionaryview', compact('propdd', 'propinpdts', 'pdts', 'propversions', 'refdocs'));
     }
 
 
