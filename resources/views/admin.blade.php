@@ -150,6 +150,7 @@
                         <a href="{{ route('exportdomainbsdd') }}" class="adm-btn is-ghost">Export the domain as bSDD JSON</a>
                         <a href="{{ route('admin.api-tester') }}" class="adm-btn is-ghost">API tester (all endpoints)</a>
                         <a href="{{ route('admin.pdtImages') }}" class="adm-btn is-ghost">Template images (add, replace, remove)</a>
+                        <a href="{{ route('admin.propertyImages') }}" class="adm-btn is-ghost">Property images (visual representation)</a>
                     </div>
                 </div>
             </div>

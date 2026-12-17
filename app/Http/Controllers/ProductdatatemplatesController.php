@@ -1068,7 +1068,7 @@ class ProductdatatemplatesController extends Controller
 
     /**
      * Resolve a PDT's effective group list = its own groups + the groups inherited
-     * from every IsSubtypeOf ancestor (latest active), collapsed by GOP GUID lineage
+     * from every IsSubtypeOf ancestor (latest non-InActive version), collapsed by GOP GUID lineage
      * (nearest/self wins). This is the general R-23387-7 inheritance rule; the master
      * is now just the first ancestor on the chain (seeded as an IsSubtypeOf edge).
      *
@@ -1104,9 +1104,7 @@ class ProductdatatemplatesController extends Controller
         $append($selfGroups);
 
         foreach ($this->relationshipService()->subtypeAncestors(\App\Models\EntityRelationship::TYPE_PDT, $pdt->GUID) as $aGuid) {
-            $aPdt = DB::table('productdatatemplates')
-                ->where('GUID', $aGuid)->where('status', 'Active')
-                ->orderByRaw('versionNumber DESC, revisionNumber DESC')->first();
+            $aPdt = Lineage::inheritableHead($aGuid);
             if (!$aPdt) continue;
             $append(groupofproperties::where('pdtId', $aPdt->Id)->get()->toArray());
         }

@@ -426,7 +426,7 @@ class Iso23387Exporter
         $properties = $this->loadPropertiesByPdt($pdt->Id);
 
         // EN ISO 23387:2025 R-23387-7 inheritance: inline the groups + properties of every
-        // IsSubtypeOf ancestor (latest active), collapsed BY GUID LINEAGE (nearest/self wins).
+        // IsSubtypeOf ancestor (latest non-InActive version), collapsed BY GUID LINEAGE (nearest/self wins).
         // Master is now just the first ancestor on the chain (seeded as an IsSubtypeOf edge),
         // no longer special-cased. Mirrors ProductdatatemplatesController::resolvePdtGroups so
         // both exporters agree on a PDT's effective property/group set.
@@ -441,8 +441,7 @@ class Iso23387Exporter
             }
         } else {
             foreach ($ancestors as $aGuid) {
-                $aPdt = DB::table('productdatatemplates')->where('GUID', $aGuid)->where('status', 'Active')
-                    ->orderByRaw('versionNumber DESC, revisionNumber DESC')->first();
+                $aPdt = Lineage::inheritableHead($aGuid);
                 if (!$aPdt) continue;
                 $groupsOfProperties = $groupsOfProperties->merge($this->loadGroupsOfProperties($aPdt->Id));
                 $properties = $properties->merge($this->loadPropertiesByPdt($aPdt->Id));

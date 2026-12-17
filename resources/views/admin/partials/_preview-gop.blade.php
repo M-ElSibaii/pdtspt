@@ -94,6 +94,18 @@
                                         <button type="button" class="adm-btn is-sm js-save-context">Save usage</button>
                                         <span class="js-context-status adm-small"></span>
                                     </div>
+                                    {{-- Picture of the property: shown while its visual representation is TRUE (toggles live
+                                         as the field changes, see _entity-image-assets). Shared by every template using it. --}}
+                                    @php
+                                        $vrOn = strtoupper((string) ($c->visualRepresentation ?? '')) === 'TRUE'
+                                            || strtoupper((string) ($dictVals['visualRepresentation'] ?? '')) === 'TRUE';
+                                    @endphp
+                                    @if (!empty($dictVals['GUID']))
+                                        <div class="js-vr-img " style="margin-top:12px;" @unless ($vrOn) hidden @endunless>
+                                            <div style="font-weight:600; font-size:13px; margin-bottom:6px;">Visual representation (picture)</div>
+                                            @include('admin.partials._entity-image', ['kind' => 'property', 'record' => (object) $dictVals])
+                                        </div>
+                                    @endif
                                 </div>
                                 <div>
                                     <h3>Dictionary definition</h3>

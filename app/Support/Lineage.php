@@ -19,6 +19,28 @@ class Lineage
     /** SQL ORDER BY fragment: published rows before drafts, newest first. */
     public const PREFER_PUBLISHED = "CASE status WHEN 'Active' THEN 0 WHEN 'Preview' THEN 2 ELSE 1 END, versionNumber DESC, revisionNumber DESC";
 
+    /**
+     * The version of an IsSubtypeOf ancestor whose groups a subtype inherits: the latest
+     * version that is not InActive, so an ancestor that is still only a Preview (a new
+     * template not published yet) passes its properties down, as an Active one does.
+     *
+     * Tie-break Active first: a new-version draft keeps the version numbers of the version
+     * it was copied from until it is published, so a lineage with a draft in progress keeps
+     * passing down its published groups, not the draft's.
+     */
+    public static function inheritableHead(?string $guid): ?object
+    {
+        if ($guid === null || $guid === '') {
+            return null;
+        }
+
+        return DB::table('productdatatemplates')
+            ->where('GUID', $guid)
+            ->where('status', '<>', 'InActive')
+            ->orderByRaw("versionNumber DESC, revisionNumber DESC, CASE status WHEN 'Active' THEN 0 ELSE 1 END")
+            ->first();
+    }
+
     /** Rank for PHP-side sorting, matching PREFER_PUBLISHED (lower wins). */
     public static function statusRank($row): int
     {

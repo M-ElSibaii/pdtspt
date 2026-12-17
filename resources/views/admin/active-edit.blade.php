@@ -1,5 +1,6 @@
 <x-app-layout>
     @include('admin.partials._admin-styles')
+    @include('admin.partials._entity-image-assets')
     <div style="background-color: white;">
         <div class="container sm:max-w-full py-9" id="active-edit" data-pdt-id="{{ $pdt->Id }}">
 
@@ -79,6 +80,18 @@
                                     <button type="button" class="btn btn-secondary js-save-ctx">Save description / reference</button>
                                     <span class="js-ctx-status text-sm"></span>
                                 </div>
+                                {{-- Picture of the property: shown while its visual representation is TRUE (toggles live
+                                     as the field changes, see _entity-image-assets). Shared by every template using it. --}}
+                                @php
+                                    $vrOn = strtoupper((string) ($c->visualRepresentation ?? '')) === 'TRUE'
+                                        || strtoupper((string) ($dictVals['visualRepresentation'] ?? '')) === 'TRUE';
+                                @endphp
+                                @if (!empty($dictVals['GUID']))
+                                    <div class="js-vr-img adm" style="margin-top:12px;" @unless ($vrOn) hidden @endunless>
+                                        <div style="font-weight:600; font-size:13px; margin-bottom:6px;">Visual representation (picture)</div>
+                                        @include('admin.partials._entity-image', ['kind' => 'property', 'record' => (object) $dictVals])
+                                    </div>
+                                @endif
 
                                 {{-- Dictionary: only the mapping attribute editable --}}
                                 <details class="mt-3">

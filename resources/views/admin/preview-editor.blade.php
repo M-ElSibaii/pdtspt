@@ -1,5 +1,6 @@
 <x-app-layout>
     @include('admin.partials._admin-styles')
+    @include('admin.partials._entity-image-assets')
     @php
         $isVersion = $diff['isVersionDraft'];
         $changedGops = collect($diff['gops'])->where('state', '!=', 'unchanged');

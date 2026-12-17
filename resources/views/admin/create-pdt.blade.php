@@ -16,7 +16,7 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('admin.pdt.create.store') }}" id="create-form">
+            <form method="POST" action="{{ route('admin.pdt.create.store') }}" id="create-form" enctype="multipart/form-data">
                 @csrf
 
                 {{-- ---------- Step 1: Object Type ---------- --}}
@@ -52,6 +52,22 @@
                     </div>
                 </div>
 
+                {{-- ---------- Step 3: Picture (optional) ---------- --}}
+                <div class="mt-4 border rounded shadow-sm">
+                    <div class="px-4 py-2 border-b bg-slate-50 font-semibold">3 · Picture <span class="font-normal text-gray-500">(optional)</span></div>
+                    <div class="p-4">
+                        <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start;">
+                            <div id="pdt-image-preview" style="width:140px; height:110px; border:1px solid #e2e8f0; border-radius:8px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#fff; color:#94a3b8; font-size:12px;">No image</div>
+                            <div style="flex:1; min-width:220px;">
+                                <input type="file" name="image" id="pdt-image" accept="image/png,image/jpeg,image/gif,image/webp" class="text-sm" style="max-width:100%;">
+                                <p class="text-xs text-gray-500 mt-2">Shown in the PDT list and the hierarchy explorer. PNG, JPG, GIF or WebP, up to 8 MB; large pictures are scaled down to 1600&nbsp;px.
+                                    You can add or change it later in the draft editor or on Admin → Template images.</p>
+                                @error('image')<p class="text-sm text-red-700 mt-1">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="mt-4 flex items-center gap-3">
                     <button type="submit" class="btn btn-secondary" id="create-submit">Create draft &amp; continue</button>
                     <a href="{{ route('admin.previews') }}" class="btn btn-secondary">Cancel</a>
@@ -82,6 +98,19 @@
             syncMode();
 
             // Inline mandatory blocking: collect empty visible js-mandatory + the CO selection.
+            // Preview the chosen picture before it is uploaded.
+            document.getElementById('pdt-image').addEventListener('change', function () {
+                const box = document.getElementById('pdt-image-preview');
+                const f = this.files && this.files[0];
+                box.textContent = '';
+                if (!f) { box.textContent = 'No image'; return; }
+                const img = document.createElement('img');
+                img.style.cssText = 'max-width:100%; max-height:110px; object-fit:contain;';
+                img.alt = '';
+                img.src = URL.createObjectURL(f);
+                box.appendChild(img);
+            });
+
             document.getElementById('create-form').addEventListener('submit', function (e) {
                 const msg = document.getElementById('create-msg');
                 const missing = [];

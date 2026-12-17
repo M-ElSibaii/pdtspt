@@ -99,9 +99,9 @@
                                 <td class="p-1.5">
                                     <div class="flex flex-col">
                                         <p><span style="color: darkgrey;"> {{ Lg::fSc($property, 'name') }}:</span><br>{{ Lg::f($property, 'description') }}</p>
-                                        @if($property->visualRepresentation == "TRUE")
+                                        @if(strtoupper((string) $property->visualRepresentation) === "TRUE" && ($propImg = app(\App\Services\PropertyImageService::class)->url($property)))
                                         <div class="col-sm">
-                                            <img src="{{ asset ('img/'.$property->nameEn.'.png')}}" alt='{{$property->nameEn}}' class="property-image">
+                                            <img src="{{ $propImg }}" alt='{{$property->nameEn}}' class="property-image" loading="lazy">
                                         </div>
                                         @endif
                                     </div>

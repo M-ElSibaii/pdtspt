@@ -21,6 +21,7 @@ use App\Http\Controllers\PropertyDependencyController;
 use App\Http\Controllers\UriController;
 use App\Http\Controllers\UnitsReferenceController;
 use App\Http\Controllers\PdtImageController;
+use App\Http\Controllers\PropertyImageController;
 use App\Support\Lang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -240,6 +241,11 @@ Route::group(['middleware' => ['auth', 'verified', 'admin']], function () {
     Route::post('/admin/pdt-images/{pdt}', [PdtImageController::class, 'store'])->whereNumber('pdt')->name('admin.pdtImages.store');
     Route::post('/admin/pdt-images/{pdt}/remove', [PdtImageController::class, 'destroy'])->whereNumber('pdt')->name('admin.pdtImages.remove');
     Route::post('/admin/pdt-images/{pdt}/unhide', [PdtImageController::class, 'unhide'])->whereNumber('pdt')->name('admin.pdtImages.unhide');
+    // Property pictures (visual representation), one per dictionary property GUID.
+    Route::get('/admin/property-images', [PropertyImageController::class, 'index'])->name('admin.propertyImages');
+    Route::post('/admin/property-images/{dict}', [PropertyImageController::class, 'store'])->whereNumber('dict')->name('admin.propertyImages.store');
+    Route::post('/admin/property-images/{dict}/remove', [PropertyImageController::class, 'destroy'])->whereNumber('dict')->name('admin.propertyImages.remove');
+    Route::post('/admin/property-images/{dict}/unhide', [PropertyImageController::class, 'unhide'])->whereNumber('dict')->name('admin.propertyImages.unhide');
 
     // Preview workflow: free-edit drafts (status = Preview), hard-delete, publish.
     Route::get('/admin/previews', [PreviewWorkflowController::class, 'drafts'])
