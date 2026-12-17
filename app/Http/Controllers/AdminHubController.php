@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Services\DraftVersionService;
+use App\Services\PdtImageService;
 use App\Services\StatusHealthService;
 use App\Support\Lineage;
 use Illuminate\Support\Facades\DB;
@@ -14,13 +15,14 @@ use Illuminate\Support\Facades\DB;
  */
 class AdminHubController extends Controller
 {
-    public function index(DraftVersionService $drafts, StatusHealthService $health)
+    public function index(DraftVersionService $drafts, StatusHealthService $health, PdtImageService $images)
     {
         $lineages = DB::table('productdatatemplates')->get()->groupBy('GUID');
 
         // One row per template: what the public sees, plus its draft in progress (if any).
-        $templates = $lineages->map(function ($rows) {
+        $templates = $lineages->map(function ($rows) use ($images) {
             $head = Lineage::publicHead($rows);
+            $head->imageUrl = $images->url($head);
             $head->draft = Lineage::versionDraft($rows);
             $head->versionCount = Lineage::publicVersions($rows)->count();
 

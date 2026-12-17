@@ -141,6 +141,12 @@
                 </aside>
 
                 <main style="min-width:0;">
+                    {{-- Picture: shared by every version, so it changes at once (not part of the draft). --}}
+                    <div class="pe-gop" style="padding:12px 14px;">
+                        <div style="font-weight:700; margin-bottom:8px;">Picture</div>
+                        @include('admin.partials._pdt-image', ['pdt' => $pdt])
+                    </div>
+
                     {{-- Template details --}}
                     <details class="pe-gop" id="tpl-details" {{ $gops->isEmpty() && !$isVersion ? 'open' : '' }}>
                         <summary class="pe-gop-sum">

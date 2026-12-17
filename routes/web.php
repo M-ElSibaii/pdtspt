@@ -20,6 +20,7 @@ use App\Http\Controllers\RelationshipController;
 use App\Http\Controllers\PropertyDependencyController;
 use App\Http\Controllers\UriController;
 use App\Http\Controllers\UnitsReferenceController;
+use App\Http\Controllers\PdtImageController;
 use App\Support\Lang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -232,6 +233,13 @@ Route::group(['middleware' => ['auth', 'verified', 'admin']], function () {
         // out of the box instead of 404-ing on invented examples.
         return view('admin.api-tester', ['sample' => \App\Services\UriService::sampleCodes()]);
     })->name('admin.api-tester');
+
+    // Template pictures, uploaded on the server itself (git-ignored, so pulls never touch
+    // them). One image per template lineage, shared by all its versions.
+    Route::get('/admin/pdt-images', [PdtImageController::class, 'index'])->name('admin.pdtImages');
+    Route::post('/admin/pdt-images/{pdt}', [PdtImageController::class, 'store'])->whereNumber('pdt')->name('admin.pdtImages.store');
+    Route::post('/admin/pdt-images/{pdt}/remove', [PdtImageController::class, 'destroy'])->whereNumber('pdt')->name('admin.pdtImages.remove');
+    Route::post('/admin/pdt-images/{pdt}/unhide', [PdtImageController::class, 'unhide'])->whereNumber('pdt')->name('admin.pdtImages.unhide');
 
     // Preview workflow: free-edit drafts (status = Preview), hard-delete, publish.
     Route::get('/admin/previews', [PreviewWorkflowController::class, 'drafts'])

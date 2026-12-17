@@ -218,8 +218,7 @@ class ProductdatatemplatesController extends Controller
         $versionsByGuid = $lineages->map(fn($rows) => Lineage::publicVersions($rows));
 
         $nodes = $heads->map(function ($pdt, $guid) use ($parentOf, $partsOf, $versionsByGuid, $drafts, $isAdmin) {
-            $image = is_file(public_path('img/' . $pdt->pdtNameEn . '.png'))
-                ? asset('img/' . $pdt->pdtNameEn . '.png') : null;
+            $image = app(\App\Services\PdtImageService::class)->url($pdt);
 
             $others = collect($versionsByGuid[$guid] ?? [])
                 ->filter(fn($v) => $v->Id != $pdt->Id)
