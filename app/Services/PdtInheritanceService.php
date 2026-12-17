@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Shared EN ISO 23387:2025 R-23387-7 inheritance resolver for the USER-FACING pages
  * (pdtview, the download/review page). Returns a PDT's effective group list = its own
- * groups + the groups inherited from every IsSubtypeOf ancestor (latest active),
+ * groups + the groups inherited from every IsSubtypeOf ancestor (latest non-InActive version),
  * walked TRANSITIVELY (A->B->C inherits B and C) and collapsed BY GUID LINEAGE.
  *
  * This is the same rule the exporters apply (ProductdatatemplatesController::resolvePdtGroups
@@ -55,8 +55,7 @@ class PdtInheritanceService
         }
 
         foreach ($ancestors as $aGuid) {
-            $aPdt = DB::table('productdatatemplates')->where('GUID', $aGuid)->where('status', 'Active')
-                ->orderByRaw('versionNumber DESC, revisionNumber DESC')->first();
+            $aPdt = \App\Support\Lineage::inheritableHead($aGuid);
             if (!$aPdt) continue;
             $append(groupofproperties::where('pdtId', $aPdt->Id)->get());
         }
