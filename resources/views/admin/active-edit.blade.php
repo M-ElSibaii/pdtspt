@@ -30,6 +30,17 @@
                 </div>
             </div>
 
+            {{-- The picture is shared by all versions, so it is editable here too. --}}
+            <div class="adm mt-6 border rounded shadow-sm">
+                <div class="px-4 py-2 border-b bg-slate-50 font-semibold">Picture (editable on Active)</div>
+                <div class="p-4">
+                    @foreach (['success' => 'is-ok', 'error' => 'is-bad'] as $key => $cls)
+                        @if (session($key))<div class="adm-banner {{ $cls }}">{{ session($key) }}</div>@endif
+                    @endforeach
+                    @include('admin.partials._pdt-image', ['pdt' => $pdt])
+                </div>
+            </div>
+
             {{-- Relationships ARE editable on an Active PDT: GUID-lineage, so they apply
                  across versions and need no new draft/version. --}}
             <x-relation-editor entity-type="pdt" :guid="$pdt->GUID" title="Template relationships (editable on Active)" />

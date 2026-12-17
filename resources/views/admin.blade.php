@@ -1,5 +1,11 @@
 <x-app-layout>
     @include('admin.partials._admin-styles')
+    <style>
+        .adm .adm-hub-thumb { display:inline-flex; vertical-align:middle; align-items:center; justify-content:center; width:40px; height:30px; margin-right:8px;
+                              border:1px solid var(--line); border-radius:5px; background:#fff; overflow:hidden; text-decoration:none; color:var(--muted); font-size:10px; }
+        .adm-hub-thumb img { max-width:100%; max-height:100%; object-fit:contain; }
+        .adm-hub-thumb:hover { border-color:#94a3b8; }
+    </style>
     <div class="adm" style="background:#f8fafc;">
         <div class="adm-page">
 
@@ -89,6 +95,9 @@
                             @foreach ($templates as $t)
                                 <tr data-name="{{ mb_strtolower($t->pdtNameEn . ' ' . $t->pdtNamePt) }}">
                                     <td>
+                                        <a href="{{ route('admin.pdtImages') }}#pdtimg-{{ $t->Id }}" class="adm-hub-thumb" title="Change the picture">
+                                            @if ($t->imageUrl)<img src="{{ $t->imageUrl }}" alt="" loading="lazy">@else<span>+ img</span>@endif
+                                        </a>
                                         <strong>{{ $t->pdtNameEn }}</strong> <span class="adm-muted">/ {{ $t->pdtNamePt }}</span>
                                         @if ($t->draft)
                                             <span class="adm-pill is-draft" style="margin-left:6px;">draft in progress</span>
@@ -126,8 +135,9 @@
                 <div class="adm-card" style="margin-top:0;">
                     <div class="adm-card-h"><h2>Data quality</h2></div>
                     <div class="adm-card-b" style="display:grid; gap:10px;">
-                        <a href="{{ route('admin.statusCheck') }}" class="adm-btn is-ghost" style="justify-content:space-between;">
-                            Status health check
+                        <a href="{{ route('admin.statusCheck') }}" class="adm-btn {{ $healthCount ? '' : 'is-ghost' }}" style="justify-content:space-between; white-space:normal; text-align:left; padding:10px 14px;">
+                            <span>Status health check: check &amp; fix statuses
+                                <span style="display:block; font-weight:400; font-size:12px; opacity:.8;">Published template ⇄ its groups &amp; properties: shows what is out of step and fixes the rows you tick</span></span>
                             @if ($healthCount)<span class="adm-pill is-preview">{{ $healthCount }} to review</span>@else<span class="adm-pill is-active">all good</span>@endif
                         </a>
                         <a href="{{ route('admin.dedupe') }}" class="adm-btn is-ghost">Review &amp; deduplicate dictionary properties</a>
@@ -139,6 +149,7 @@
                     <div class="adm-card-b" style="display:grid; gap:10px;">
                         <a href="{{ route('exportdomainbsdd') }}" class="adm-btn is-ghost">Export the domain as bSDD JSON</a>
                         <a href="{{ route('admin.api-tester') }}" class="adm-btn is-ghost">API tester (all endpoints)</a>
+                        <a href="{{ route('admin.pdtImages') }}" class="adm-btn is-ghost">Template images (add, replace, remove)</a>
                     </div>
                 </div>
             </div>
@@ -174,7 +185,7 @@
                     </div>
                     <div class="adm-card-b" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; border-top:1px solid var(--line);">
                         <button type="submit" class="adm-btn">Save users</button>
-                        <div style="margin-left:auto;">{{ $users->fragment('users')->links() }}</div>
+                        <div style="margin-left:auto;">{{ $users->fragment('users')->links('admin.partials._pager') }}</div>
                     </div>
                 </form>
             </div>

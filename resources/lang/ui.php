@@ -87,6 +87,8 @@ return [
 
     // ------------------------------------------------------------ dashboard
     'Os Modelos de Dados dos Produtos' => 'Product Data Templates',
+    'Limpar filtros' => 'Clear filters',
+    'Nenhum PDT corresponde à pesquisa.' => 'No PDT matches your search.',
 
     // -------------------------------------------------------------- pdtview
     'Atributos do Modelo de Dados de Produto baseado em EN ISO 23387'

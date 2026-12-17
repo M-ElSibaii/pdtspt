@@ -4,7 +4,7 @@
 
             <h1>{{ Lg::pick('Conhecimento', 'Knowledge') }}</h1>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 <!-- Knowledge Containers -->
 
@@ -44,11 +44,17 @@
         <div class="container sm:max-w-full py-9">
 
             <h1>{{ Lg::pick('Publicações científicas', 'Scientific publications') }}</h1>
+            <style>
+                @media (max-width: 640px) {
+                    .pub-row { flex-direction: column; align-items: flex-start; }
+                    .pub-row > img { width: 140px !important; height: auto !important; margin: 0 0 12px 0 !important; }
+                }
+            </style>
 
             <div class="grid grid-cols-1 gap-6">
                 <!-- Publication Containers -->
 
-                   <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                   <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/ITCONpdtplatformjournalarticle.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://www.itcon.org/paper/2025/28" target="_blank" class="text-xl font-semibold block">
@@ -59,7 +65,7 @@
                 </div>
 
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/Transformação digital na indústria da construção Capacitando a gestão de dados através de uma plataforma de modelos de dados de produtos.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://ebooks.uminho.pt/index.php/uminho/catalog/view/164/203/3287" target="_blank" class="text-xl font-semibold block">
@@ -70,7 +76,7 @@
                 </div>
 
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/Proposta de modelos de dados de produto para túneis ferroviários.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://ebooks.uminho.pt/index.php/uminho/catalog/view/164/203/3289" target="_blank" class="text-xl font-semibold block">
@@ -80,7 +86,7 @@
                     </div>
                 </div>
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/Nível de informação necessário para a circularidade dos materiais de construção no âmbito do projeto RecycleBIM.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://ebooks.uminho.pt/index.php/uminho/catalog/view/164/203/3305" target="_blank" class="text-xl font-semibold block">
@@ -90,7 +96,7 @@
                     </div>
                 </div>
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/Towards Standardization of Data for Structural Concrete Product Data Templates.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://link.springer.com/chapter/10.1007/978-3-031-33211-1_24" target="_blank" class="text-xl font-semibold block">
@@ -100,7 +106,7 @@
                     </div>
                 </div>
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/Rumo à definição de Product Data Templates nacionais para aplicação generalizada em contexto BIM Esforços da CT197.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://repositorium.sdum.uminho.pt/bitstream/1822/82007/1/2022_Rumo-a-definicao-de-Product-Data-Templates.pdf" target="_blank" class="text-xl font-semibold block">
@@ -110,7 +116,7 @@
                     </div>
                 </div>
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/Towards efficient BIM use of geotechnical data from geotechnical investigations.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://www.itcon.org/papers/2022_19-ITcon-ElSibaii.pdf" target="_blank" class="text-xl font-semibold block">
@@ -120,7 +126,7 @@
                     </div>
                 </div>
 
-                <div class="border border-gray-200 rounded-lg p-4 flex items-center">
+                <div class="pub-row border border-gray-200 rounded-lg p-4 flex items-center">
                     <img src="img/RUMO À MODELAÇÃO EFICIENTE DE PARÂMETROS GEOTÉCNICOS EM BIM.png" alt="Publication Thumbnail" class="mr-4 rounded-lg" style="width: 200px; height: 200px;">
                     <div>
                         <a href="https://repositorium.sdum.uminho.pt/bitstream/1822/70621/1/%5b76%5d.pdf" target="_blank" class="text-xl font-semibold block">
