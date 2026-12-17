@@ -1,0 +1,4 @@
+# Property images uploaded from the admin pages on the server.
+# Never committed, so a git pull on the server leaves them alone.
+*
+!.gitignore

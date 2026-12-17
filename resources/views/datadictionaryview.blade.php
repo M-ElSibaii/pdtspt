@@ -57,9 +57,9 @@
                         <tr>
                             <th>{{ Lg::t('Representação Visual') }}</th>
                             <td>
-                                @if($propdd->visualRepresentation == "TRUE" || $propdd->visualRepresentation == 'True')
+                                @if(strtoupper((string) $propdd->visualRepresentation) === "TRUE" && ($propImg = app(\App\Services\PropertyImageService::class)->url($propdd)))
                                 <div class="col-sm">
-                                    <img src="{{ asset ('img/'.$propdd->nameEn.'.png')}}" alt='{{$propdd->nameEn}}' class="property-image">
+                                    <img src="{{ $propImg }}" alt='{{$propdd->nameEn}}' class="property-image">
                                 </div>
                                 @endif
                             </td>

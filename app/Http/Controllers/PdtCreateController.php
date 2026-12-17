@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PdtImageService;
 use App\Services\GuidGenerator;
 use App\Services\SchemaAttributeService;
 use Illuminate\Http\Request;
@@ -56,6 +57,10 @@ class PdtCreateController extends Controller
         if ($errors) {
             return back()->withInput()->with('createErrors', $errors);
         }
+        // Optional picture: checked before anything is created.
+        if ($request->hasFile('image')) {
+            $request->validate(EntityImageController::uploadRules(), EntityImageController::uploadMessages());
+        }
 
         $today = Carbon::today()->toDateString();
 
@@ -90,7 +95,20 @@ class PdtCreateController extends Controller
             ]), 'Id');
         });
 
-        return redirect()->route('admin.previews.editor', ['pdt' => $newPdtId])
-            ->with('success', 'Draft PDT created. Add groups and properties, then publish.');
+        $message = 'Draft PDT created. Add groups and properties, then publish.';
+        if ($request->hasFile('image')) {
+            try {
+                app(PdtImageService::class)->store(DB::table(self::PDT)->where('Id', $newPdtId)->first(), $request->file('image'));
+                $message = 'Draft PDT created with its picture. Add groups and properties, then publish.';
+            } catch (\Throwable $e) {
+                report($e);
+
+                return redirect()->route('admin.previews.editor', ['pdt' => $newPdtId])
+                    ->with('success', 'Draft PDT created.')
+                    ->with('error', 'The picture could not be saved (' . $e->getMessage() . '); add it from the Picture box below.');
+            }
+        }
+
+        return redirect()->route('admin.previews.editor', ['pdt' => $newPdtId])->with('success', $message);
     }
 }
