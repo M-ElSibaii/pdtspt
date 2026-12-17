@@ -444,6 +444,29 @@
             font-family: 'Open Sans', sans-serif;
         }
     </style>
+    {{-- Phones: nothing in the page may be wider than the screen (a sideways-scrolling
+         page is hard to use). Long unbroken words (camelCase property names, URLs) wrap,
+         media and form fields shrink to the column. Tables that need their width sit in
+         their own horizontally scrolling box (.tbl-scroll). --}}
+    <style>
+        @media (max-width: 767px) {
+            main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
+            main p, main li, main a, main label,
+            main dd, main dt, main summary, main .font-semibold { overflow-wrap: anywhere; }
+            main h1 a, main h2 a, main h3 a { overflow-wrap: break-word; }
+            /* ...but not inside tables: there it would squeeze columns letter by letter.
+               Wide tables scroll in their own box instead. */
+            main table, main table * { overflow-wrap: break-word; }
+            /* Key/value tables of the record pages (GUID, URI, links): long values wrap. */
+            main table#tblprop td, main table#tblprop td * { overflow-wrap: anywhere; }
+            main .tbl-scroll table td, main .tbl-scroll table td * { overflow-wrap: break-word; }
+            main img, main video, main iframe, main svg:not([width]) { max-width: 100%; }
+            main img { height: auto; }
+            main input, main select, main textarea { max-width: 100%; }
+            main pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+        }
+        .tbl-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    </style>
     {{-- <link href="carousel.css" rel="stylesheet"> --}}
 </head>
 

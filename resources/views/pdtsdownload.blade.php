@@ -19,7 +19,7 @@
         <div class="container sm:max-w-full py-4">
             <h3>{{ Lg::t('Modelo de Dados do Produto baseado na EN ISO 23387') }}</h3>
             <div>
-                <div class="flex flex-row">
+                <div class="flex flex-row flex-wrap" style="column-gap:12px;">
                     <div class="grow block py-2">
                         <div class="flex-none inline">
                             <h1 class="flex-none inline"><a href="{{ Uri::buildLink('dt', $pdt) }}">{{ $pdtName }}</a></h1>
@@ -27,7 +27,7 @@
                             <x-status-badge :status="$pdt->status" />
                         </div>
                     </div>
-                    <div class="flex flex-row gap-2 py-2">
+                    <div class="flex flex-row flex-wrap gap-2 py-2">
                         <x-secondary-button id="json" class="btn">
                             <i class="fa fa-download"></i>&nbsp;JSON
                         </x-secondary-button>

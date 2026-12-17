@@ -60,6 +60,7 @@
                         </div>
 
                         <div class="p-4">
+                            <div class="tbl-scroll">
                             <table class="w-full text-sm" style="border-collapse:collapse;">
                                 <thead>
                                     <tr class="text-left border-b">
@@ -123,6 +124,7 @@
                                 @endforeach
                                 </tbody>
                             </table>
+                            </div>
 
                             @if ($group['needsAcknowledgement'] || $group['namesDiffer'])
                                 <label class="flex items-start gap-2 mt-4 text-sm bg-amber-50 border-l-4 border-amber-400 p-3">

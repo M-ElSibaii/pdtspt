@@ -88,7 +88,7 @@ Embora existam algumas iniciativas a nível internacional para a definição de 
 @endif
                 </p>
                 <br>
-                <div class="flex flex-row gap-4  content-center">
+                <div class="flex flex-row flex-wrap gap-4  content-center">
                     <a class="content-center" href="http://www.ct197.pt/" target="_blank" rel="noopener noreferrer">
                         <img 
                             class="h-auto w-auto max-h-[100px] max-w-[180px] sm:max-h-[50px] sm:max-w-[140px]" 

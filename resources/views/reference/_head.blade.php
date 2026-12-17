@@ -15,6 +15,7 @@
     .refpg .ref-muted { color: #6b7280; }
     .refpg .ref-dim { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .refpg table.ref-list { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    @media (max-width: 767px) { .refpg table.ref-list { display: block; overflow-x: auto; } .refpg .ref-search input { min-width: 0; flex: 1; } }
     .refpg table.ref-list th, .refpg table.ref-list td { border-bottom: 1px solid #eee; padding: .35rem .5rem; text-align: left; vertical-align: top; }
     .refpg table.ref-list th { color: #6b7280; font-weight: 600; font-size: .8rem; }
 </style>

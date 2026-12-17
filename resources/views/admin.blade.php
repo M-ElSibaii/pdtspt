@@ -185,7 +185,7 @@
                     </div>
                     <div class="adm-card-b" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; border-top:1px solid var(--line);">
                         <button type="submit" class="adm-btn">Save users</button>
-                        <div style="margin-left:auto;">{{ $users->fragment('users')->links() }}</div>
+                        <div style="margin-left:auto;">{{ $users->fragment('users')->links('admin.partials._pager') }}</div>
                     </div>
                 </form>
             </div>

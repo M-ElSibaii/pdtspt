@@ -16,7 +16,7 @@
             <div class="at-box">
                 <label class="at-lbl">API base URL</label>
                 <div class="flex gap-2 items-center flex-wrap">
-                    <input id="baseUrl" class="at-in" style="min-width:340px;flex:1" />
+                    <input id="baseUrl" class="at-in" style="min-width:min(340px, 100%);flex:1" />
                     <button id="resetBase" class="at-btn">Reset to this site</button>
                 </div>
                 <p class="text-xs text-gray-500 mt-1">Requests go to <code><span id="baseEcho"></span>/…</code></p>

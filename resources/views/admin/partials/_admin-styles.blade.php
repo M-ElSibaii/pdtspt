@@ -52,7 +52,7 @@
     .adm-banner.is-bad { background:#fef2f2; border-color:#fecaca; color:#7f1d1d; }
     .adm-banner b { font-weight:700; }
 
-    .adm-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:20px; }
+    .adm-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; margin-bottom:20px; }
     .adm .adm-stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; text-decoration:none !important; color:inherit !important; display:block; }
     a.adm-stat:hover { border-color:#94a3b8; }
     .adm-stat .n { font-size:26px; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; }

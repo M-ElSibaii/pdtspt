@@ -78,6 +78,7 @@
 
                         <div class="dedupe-body p-4">
                             {{-- Comparison table --}}
+                            <div class="tbl-scroll">
                             <table id="tblprop" class="text-sm">
                                 <thead>
                                     <tr>
@@ -111,6 +112,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                            </div>
 
                             {{-- Referenced properties (per-PDT descriptions, editable) --}}
                             @php
