@@ -135,8 +135,9 @@
                 <div class="adm-card" style="margin-top:0;">
                     <div class="adm-card-h"><h2>Data quality</h2></div>
                     <div class="adm-card-b" style="display:grid; gap:10px;">
-                        <a href="{{ route('admin.statusCheck') }}" class="adm-btn is-ghost" style="justify-content:space-between;">
-                            Status health check
+                        <a href="{{ route('admin.statusCheck') }}" class="adm-btn {{ $healthCount ? '' : 'is-ghost' }}" style="justify-content:space-between; white-space:normal; text-align:left; padding:10px 14px;">
+                            <span>Status health check: check &amp; fix statuses
+                                <span style="display:block; font-weight:400; font-size:12px; opacity:.8;">Published template ⇄ its groups &amp; properties: shows what is out of step and fixes the rows you tick</span></span>
                             @if ($healthCount)<span class="adm-pill is-preview">{{ $healthCount }} to review</span>@else<span class="adm-pill is-active">all good</span>@endif
                         </a>
                         <a href="{{ route('admin.dedupe') }}" class="adm-btn is-ghost">Review &amp; deduplicate dictionary properties</a>

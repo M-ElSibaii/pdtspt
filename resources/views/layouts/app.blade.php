@@ -447,7 +447,7 @@
     {{-- <link href="carousel.css" rel="stylesheet"> --}}
 </head>
 
-<body class="font-sans antialiased">
+<body class="font-sans antialiased" style="min-height:100vh; display:flex; flex-direction:column;">
     @include('layouts.navigation')
 
     <!-- Page Heading -->
@@ -465,16 +465,16 @@
     {{-- <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js" integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3" crossorigin="anonymous"></script> --}}
     {{-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js" integrity="sha384-mQ93GR66B00ZXjt0YO5KlohRA5SY2XofN4zfuZxLkoj1gXtW8ANNCe9d5Y3eG5eD" crossorigin="anonymous"></script> --}}
     <!-- Page Content -->
-    <main>
+    <main style="flex:1 0 auto; background:#fff;">
         {{ $slot }}
     </main>
-</body>
-<footer class="bg-neutral-200 text-center lg:text-left flex flex-rows">
+<footer class="bg-neutral-200 text-center lg:text-left flex flex-rows" style="flex:none;">
     <div class="p-4 grow text-center text-neutral-700">
         © 2021 Universidade do Minho. {{ Lg::t('Todos os direitos reservados') }} &middot;
         <a class="text-neutral-800" href="{{ route('privacypolicy') }}">{{ Lg::t('Política de privacidade') }}</a>
     </div>
     <p class="p-4 flex-none"><a href="#">{{ Lg::t('Back to top') }}</a></p>
 </footer>
+</body>
 
 </html>

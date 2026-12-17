@@ -5,13 +5,20 @@
         nav .nav-wide { display: none !important; }
         nav .nav-burger { display: flex !important; }
     }
+    /* Phones: logo, language toggle and menu button must fit in ~340px, or the whole page
+       scrolls sideways. */
+    @media (max-width: 640px) {
+        nav .nav-logo { margin-left: 0 !important; }
+        nav .nav-logo img { width: 130px !important; min-width: 130px !important; }
+        nav .nav-gap { margin-left: 8px !important; }
+    }
 </style>
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-row justify-between h-16">
             <div class="grow flex flex-row">
                 <!-- Logo -->
-                <div class="space-x-8 -my-px ml-10 ">
+                <div class="nav-logo space-x-8 -my-px ml-10 ">
                     <a href="{{ route('dashboard') }}">
                         <img src="{{ asset ('img/logoUminhoPdts.svg')}}" alt="Application logo" width="170 px" style="padding-top: 5px; min-width: 170px;" />
                     </a>
@@ -73,7 +80,7 @@
             <!-- Language toggle (PT/EN). Remembered for the session; never changes a record's URI.
                  Colours are inline: the layout's global `a:link { color: black }` outranks a
                  utility class, which would otherwise leave one of the two unreadable. -->
-            <div class="flex items-center ml-4">
+            <div class="nav-gap flex items-center ml-4">
                 <div style="display:inline-flex; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; font-size:12px; font-weight:700;"
                      role="group" aria-label="{{ Lg::t('Idioma') }}">
                     @foreach (Lg::supported() as $code)
@@ -93,7 +100,7 @@
 
             <!-- Login/Signup -->
             @guest
-            <div class="flex items-center ml-6">
+            <div class="nav-gap flex items-center ml-6">
                 <div class="grid grid-cols-2">
                     @if (Route::has('login'))
                     <div class="nav-wide sm:hidden flex">
