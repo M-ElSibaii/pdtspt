@@ -83,7 +83,7 @@ class PdtFixtures
         $pdtId = DB::table('productdatatemplates')->insertGetId(array_merge([
             'GUID' => self::guid(), 'referenceDocumentGUID' => 'n/a', 'constructionObjectGUID' => $coGuid,
             'pdtNameEn' => "Template {$n}", 'pdtNamePt' => "Modelo {$n}", 'descriptionEn' => 'desc', 'descriptionPt' => 'desc',
-            'category' => 'Construção', 'status' => 'Active', 'versionNumber' => 2, 'revisionNumber' => 1,
+            'categoryCode' => '00', 'status' => 'Active', 'versionNumber' => 2, 'revisionNumber' => 1,
             'dateOfRevision' => '2024-01-01', 'dateOfVersion' => '2024-01-01', 'created_at' => '2024-01-01', 'updated_at' => '2024-01-01',
         ], $over), 'Id');
 

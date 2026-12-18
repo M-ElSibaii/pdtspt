@@ -48,6 +48,17 @@
                 <div class="mt-4 border rounded shadow-sm">
                     <div class="px-4 py-2 border-b bg-slate-50 font-semibold">2 · Product Data Template</div>
                     <div class="p-4 js-pdt-block">
+                        <div class="mb-3">
+                            <label class="block text-xs font-semibold mb-1" for="subtype_of">Subtype of <span class="font-normal text-gray-500">(optional parent template — its category is prefilled)</span></label>
+                            <select name="subtype_of" id="subtype_of" class="w-full border rounded p-2 text-sm">
+                                <option value="" data-category="">— none —</option>
+                                @foreach ($parentPdts as $p)
+                                    <option value="{{ $p->GUID }}" data-category="{{ $p->categoryCode }}" @selected(old('subtype_of') === $p->GUID)>
+                                        {{ $p->pdtNamePt ?: $p->pdtNameEn }} @if($p->pdtNameEn && $p->pdtNameEn !== $p->pdtNamePt)/ {{ $p->pdtNameEn }}@endif (v{{ $p->versionNumber }}.{{ $p->revisionNumber }}{{ $p->status === 'Preview' ? ', draft' : '' }}) · {{ \App\Support\PdtCategory::display($p->categoryCode) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                         @include('admin.partials._attr-fields', ['fields' => $pdtFields, 'values' => old('pdt', []), 'prefix' => 'pdt', 'idAttr' => 'pdt'])
                     </div>
                 </div>
@@ -96,6 +107,16 @@
             }
             root.querySelectorAll('.js-co-mode').forEach(r => r.addEventListener('change', syncMode));
             syncMode();
+
+            // Choosing a parent template prefills the category from its current version.
+            const parentSel = document.getElementById('subtype_of');
+            const catSel = document.getElementById('pdt_categoryCode');
+            parentSel.addEventListener('change', function () {
+                const code = this.selectedOptions[0]?.dataset.category || '';
+                if (catSel && code && [...catSel.options].some(o => o.value === code)) {
+                    catSel.value = code;
+                }
+            });
 
             // Inline mandatory blocking: collect empty visible js-mandatory + the CO selection.
             // Preview the chosen picture before it is uploaded.

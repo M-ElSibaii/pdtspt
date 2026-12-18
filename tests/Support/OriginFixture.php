@@ -59,7 +59,7 @@ class OriginFixture
             DB::table('productdatatemplates')->insert([
                 'Id' => $id, 'GUID' => $guid, 'referenceDocumentGUID' => self::RD_GUID, 'constructionObjectGUID' => self::CO_GUID,
                 'pdtNamePt' => $pt, 'pdtNameEn' => $en, 'descriptionPt' => "Descrição de {$pt}", 'descriptionEn' => "Description of {$en}",
-                'category' => 'Construção', 'status' => 'Active', 'versionNumber' => $v, 'revisionNumber' => 0,
+                'categoryCode' => '00', 'status' => 'Active', 'versionNumber' => $v, 'revisionNumber' => 0,
                 'dateOfRevision' => self::D, 'dateOfVersion' => self::D, 'created_at' => self::D, 'updated_at' => self::D,
             ]);
         }

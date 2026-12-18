@@ -45,8 +45,9 @@
             $locked = $f['system'] || ($editableOverride !== null && !in_array($name, $editableOverride, true));
             if ($locked) {
                 $ph = $f['system'] ? 'auto-managed' : 'read-only';
+                $shown = $f['inputKind'] === 'category' && $val !== '' ? \App\Support\PdtCategory::display($val) : $val;
                 return '<input class="w-full border rounded p-2 text-sm bg-gray-100 text-gray-500" value="'
-                    . e($val) . '" placeholder="' . $ph . '" readonly disabled>';
+                    . e($shown) . '" placeholder="' . $ph . '" readonly disabled>';
             }
 
             $req = $f['mandatory'] ? 'required' : '';
@@ -99,6 +100,23 @@
             }
 
             switch ($f['inputKind']) {
+                case 'category':
+                    // PDT category: "code – label" in the page language, grouped
+                    // 00 / 01-36 CPR / 37-40 platform. Blank means General (00).
+                    $cur = (string) ($val === '' || $val === null ? \App\Support\PdtCategory::DEFAULT : $val);
+                    $html = '<select ' . $common . '>';
+                    if (!\App\Support\PdtCategory::isValid($cur)) {
+                        $html .= '<option value="' . e($cur) . '" selected>' . e($cur) . ' (not a valid category)</option>';
+                    }
+                    foreach (\App\Support\PdtCategory::groupedOptions() as $group => $opts) {
+                        $html .= '<optgroup label="' . e($group) . '">';
+                        foreach ($opts as $code => $text) {
+                            $sel = $cur === (string) $code ? ' selected' : '';
+                            $html .= '<option value="' . e($code) . '"' . $sel . '>' . e($text) . '</option>';
+                        }
+                        $html .= '</optgroup>';
+                    }
+                    return $html . '</select>';
                 case 'select':
                     $opts = $f['mandatory'] ? '' : '<option value=""></option>';
                     foreach (($f['enum'] ?? []) as $o) {

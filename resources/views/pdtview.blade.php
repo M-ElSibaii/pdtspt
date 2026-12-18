@@ -34,6 +34,10 @@
                                 <td>{{ Lg::f($pdt, 'description') }}</td>
                             </tr>
                             <tr>
+                                <th>{{ Lg::t('Categoria') }}</th>
+                                <td>{{ \App\Support\PdtCategory::display($pdt->categoryCode) }}</td>
+                            </tr>
+                            <tr>
                                 <th>{{ Lg::t('Estado') }}</th>
                                 <td>{{$pdt->status}}</td>
                             </tr>
