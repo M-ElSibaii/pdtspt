@@ -463,3 +463,55 @@ test('before migration B the app works with the old column present and never rea
         restoreCategorySchema([]);
     }
 });
+
+test('production state: categoryCode added and filled by hand (idx_pdt_categoryCode), old column present — migrate keeps every code, then drops the old column', function () {
+    $migrations = ['2026_12_18_120000_add_category_code_to_productdatatemplates', '2026_12_18_120100_drop_legacy_category_from_productdatatemplates'];
+    $indexes = fn() => collect(DB::select("SHOW INDEX FROM productdatatemplates WHERE Column_name = 'categoryCode'"))->pluck('Key_name')->unique()->values()->all();
+    $ids = [];
+    try {
+        // Rebuild the production database as Mohamad leaves it: the old ENUM, plus
+        // categoryCode CHAR(2) NULL after it with its own index, filled for every row.
+        migrationB()->down();
+        DB::statement('ALTER TABLE productdatatemplates DROP COLUMN categoryCode');
+        DB::statement('ALTER TABLE productdatatemplates ADD COLUMN categoryCode CHAR(2) NULL AFTER category');
+        DB::statement('CREATE INDEX idx_pdt_categoryCode ON productdatatemplates (categoryCode)');
+        DB::table('migrations')->whereIn('migration', $migrations)->delete();
+
+        // Reviewed codes that differ from what the old-name mapping would give.
+        $ids[] = insertMigrationRow(1, ['category' => 'Betão', 'categoryCode' => '26']);        // mapping: 01
+        $ids[] = insertMigrationRow(2, ['category' => 'Construção', 'categoryCode' => '24']);   // mapping: 00
+        $ids[] = insertMigrationRow(3, ['category' => 'Telhados', 'categoryCode' => '22']);     // same as mapping
+        // A template the old code created after the SQL ran: no code yet.
+        $ids[] = insertMigrationRow(4, ['category' => 'Portas', 'categoryCode' => null]);
+
+        $this->artisan('migrate', ['--force' => true, '--realpath' => true, '--path' => array_map(
+            fn($m) => database_path("migrations/{$m}.php"), $migrations
+        )])->assertSuccessful();
+
+        expect(DB::table('migrations')->whereIn('migration', $migrations)->count())->toBe(2);
+        // Existing codes kept; only the NULL one filled (Portas => 02).
+        expect(DB::table('productdatatemplates')->whereIn('Id', $ids)->orderBy('Id')->pluck('categoryCode')->all())
+            ->toBe(['26', '24', '22', '02']);
+        // No second column or index; NOT NULL DEFAULT '00'; the old column dropped.
+        expect($indexes())->toBe(['idx_pdt_categoryCode']);
+        expect(pdtColumn('categoryCode'))->Type->toBe('char(2)')->Null->toBe('NO')->Default->toBe('00');
+        expect(pdtColumn('category'))->toBeNull();
+
+        // Running migrate again changes nothing.
+        $this->artisan('migrate', ['--force' => true])->assertSuccessful();
+        expect(DB::table('productdatatemplates')->whereIn('Id', $ids)->orderBy('Id')->pluck('categoryCode')->all())
+            ->toBe(['26', '24', '22', '02']);
+    } finally {
+        foreach ($migrations as $i => $m) {
+            if (!DB::table('migrations')->where('migration', $m)->exists()) {
+                DB::table('migrations')->insert(['migration' => $m, 'batch' => 1]);
+            }
+        }
+        // Back to the index name a fresh migrate gives.
+        if (in_array('idx_pdt_categoryCode', $indexes(), true)) {
+            DB::statement('DROP INDEX idx_pdt_categoryCode ON productdatatemplates');
+        }
+        restoreCategorySchema($ids);
+    }
+    expect($indexes())->toBe(['productdatatemplates_categorycode_index']);
+});

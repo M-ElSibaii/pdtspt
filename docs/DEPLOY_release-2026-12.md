@@ -48,6 +48,20 @@ The release has two migrations, and they run in this order:
    old `category` column. It first checks that every row has a valid two-digit code. If one
    doesn't, it stops with an error that names the rows, and changes nothing.
 
+### Expected on production: the column already exists
+
+On production, `categoryCode` already exists before `migrate` runs. It was added by hand
+(`CHAR(2)` with the index `idx_pdt_categoryCode`) and filled for every row, and the old
+`category` column is still there. This is the expected case, and it is tested:
+
+- Migration A does not add the column or a second index, because they already exist.
+  It never overwrites an existing code. It only fills rows whose `categoryCode` is still
+  NULL (a template created after the SQL ran), then sets the column to `NOT NULL DEFAULT '00'`.
+- No migration creates or fills a categories table. The category list is shipped in
+  `config/pdt_categories.php`.
+- Migration B then drops `category`, because every row has a code.
+- Running `migrate` again changes nothing.
+
 ### If migration B stops with "Refusing to drop productdatatemplates.category"
 
 The site stays in maintenance mode, and the old column is still there. Send the error
