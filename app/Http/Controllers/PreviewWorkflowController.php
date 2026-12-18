@@ -6,6 +6,7 @@ use App\Services\DraftVersionService;
 use App\Services\GuidGenerator;
 use App\Services\PreviewService;
 use App\Services\SchemaAttributeService;
+use App\Support\PdtCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -47,8 +48,8 @@ class PreviewWorkflowController extends Controller
     /**
      * Create a Preview PDT draft from the full attribute form. System/lineage fields are
      * auto-managed; the user-editable attributes come from the form. Mandatory enforced.
-     * Empty enum/optional values are sanitised to valid defaults (the old empty-string
-     * category was an invalid enum value and broke the insert).
+     * Empty optional values are sanitised to valid defaults (a blank category is General,
+     * 00); a category that is not a code from config/pdt_categories.php is rejected.
      */
     public function createDraft(Request $request, SchemaAttributeService $schema)
     {
@@ -66,15 +67,18 @@ class PreviewWorkflowController extends Controller
             'referenceDocumentGUID' => 'n/a',
             'constructionObjectGUID' => null,
             'descriptionEn' => '', 'descriptionPt' => '',
-            'category' => 'Construção',
+            PdtCategory::COLUMN => PdtCategory::DEFAULT,
             'status' => 'Preview', 'versionNumber' => 1, 'revisionNumber' => 0,
             'dateOfVersion' => $today, 'dateOfRevision' => $today, 'created_at' => $today, 'updated_at' => $today,
             'depreciationExplanation' => null, 'depreciationDate' => null,
         ], $set);
 
         // Sanitise empties so we never write an invalid enum / FK sentinel.
-        if (empty($row['category'])) {
-            $row['category'] = 'Construção';
+        if (($row[PdtCategory::COLUMN] ?? '') === '') {
+            $row[PdtCategory::COLUMN] = PdtCategory::DEFAULT;
+        }
+        if (!PdtCategory::isValid($row[PdtCategory::COLUMN])) {
+            return redirect()->back()->withInput()->with('error', PdtCategory::invalidMessage($row[PdtCategory::COLUMN]));
         }
         if (empty($row['referenceDocumentGUID'])) {
             $row['referenceDocumentGUID'] = 'n/a';

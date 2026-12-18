@@ -194,29 +194,8 @@ return [
         => 'Construction object (ObjectType) attributes, per EN ISO 23387',
 
     // ------------------------------------------------------- PDT categories
-    // The stored category vocabulary (productdatatemplates.category), which is
-    // Portuguese and has no English column. Only the LABEL is translated — the
-    // stored value stays the filter key, so filtering is unaffected.
-    'Construção' => 'Construction',
-    'Material de Construção' => 'Construction material',
-    'Obras Geotécnicas' => 'Geotechnical works',
-    'Escavação e Estabilização' => 'Excavation and stabilisation',
-    'Fundação e Estacas' => 'Foundations and piles',
-    'Betão' => 'Concrete',
-    'Estruturas de Madeira' => 'Timber structures',
-    'Alvenaria e Tijolo' => 'Masonry and brick',
-    'Paredes' => 'Walls',
-    'Telhados' => 'Roofs',
-    'Revestimento' => 'Cladding',
-    'Isolamento' => 'Insulation',
-    'Janelas' => 'Windows',
-    'Portas' => 'Doors',
-    'Pisos' => 'Floors',
-    'Sanitário' => 'Sanitary',
-    'Ferrovias' => 'Railways',
-    'Vias Rodoviárias' => 'Roads',
-    'Obras e Paisagismo' => 'Works and landscaping',
-    'Sistemas de Segurança e Proteção' => 'Safety and protection systems',
+    // Category labels are not translated here: they come in both languages from
+    // config/pdt_categories.php (App\Support\PdtCategory).
 
     // ----------------------------------------------- account / auth pages
     'Palavra-passe' => 'Password',

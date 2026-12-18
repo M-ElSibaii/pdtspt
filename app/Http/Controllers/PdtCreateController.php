@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\EntityRelationship;
 use App\Services\PdtImageService;
 use App\Services\GuidGenerator;
+use App\Services\RelationshipService;
 use App\Services\SchemaAttributeService;
+use App\Support\Lineage;
+use App\Support\PdtCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +34,23 @@ class PdtCreateController extends Controller
             'existingCos' => DB::table(self::CO)->where('status', 'Active')
                 ->orderBy('constructionObjectNameEn')
                 ->get(['GUID', 'constructionObjectNameEn', 'constructionObjectNamePt']),
+            'parentPdts'  => $this->parentChoices(),
         ]);
+    }
+
+    /**
+     * Templates a new PDT can be a subtype of: the current version of every lineage
+     * (latest version that is not InActive, see Lineage::inheritableHead), with the
+     * category the form prefills from.
+     */
+    private function parentChoices()
+    {
+        return DB::table(self::PDT)->where('status', '<>', 'InActive')->get()
+            ->groupBy('GUID')
+            ->map(fn($rows) => $rows->sort(fn($a, $b) => [$b->versionNumber, $b->revisionNumber, Lineage::statusRank($a)]
+                <=> [$a->versionNumber, $a->revisionNumber, Lineage::statusRank($b)])->first())
+            ->sortBy(fn($p) => mb_strtolower((string) ($p->pdtNamePt ?: $p->pdtNameEn)))
+            ->values();
     }
 
     public function store(Request $request, SchemaAttributeService $schema)
@@ -54,6 +74,24 @@ class PdtCreateController extends Controller
         foreach ($schema->missingMandatory(self::PDT, $pdtInput) as $f) {
             $errors[] = "PDT: '{$f}' is required.";
         }
+
+        // Optional IsSubtypeOf parent. Its current version's category is the default:
+        // the form prefills it, and a blank/General choice takes it here too.
+        $parentGuid = trim((string) $request->input('subtype_of', ''));
+        $parent = $parentGuid !== '' ? Lineage::inheritableHead($parentGuid) : null;
+        if ($parentGuid !== '' && !$parent) {
+            $errors[] = 'The chosen parent template (subtype of) does not exist.';
+        }
+        $category = trim((string) ($pdtInput[PdtCategory::COLUMN] ?? ''));
+        if ($parent && ($category === '' || $category === PdtCategory::DEFAULT)) {
+            $category = (string) $parent->categoryCode;
+        }
+        $category = $category === '' ? PdtCategory::DEFAULT : $category;
+        if (!PdtCategory::isValid($category)) {
+            $errors[] = 'PDT: ' . PdtCategory::invalidMessage($category);
+        }
+        $pdtInput[PdtCategory::COLUMN] = $category;
+
         if ($errors) {
             return back()->withInput()->with('createErrors', $errors);
         }
@@ -64,7 +102,7 @@ class PdtCreateController extends Controller
 
         $today = Carbon::today()->toDateString();
 
-        $newPdtId = DB::transaction(function () use ($coMode, $coInput, $pdtInput, $request, $schema, $today) {
+        $newPdtId = DB::transaction(function () use ($coMode, $coInput, $pdtInput, $request, $schema, $today, $parent) {
             // ---- construction object ----
             if ($coMode === 'new') {
                 $coGuid = GuidGenerator::generateUnique();
@@ -83,9 +121,9 @@ class PdtCreateController extends Controller
             // ---- PDT (Preview draft) ----
             $pdtVals = array_intersect_key($pdtInput, array_flip($schema->editable(self::PDT)));
             $pdtVals['referenceDocumentGUID'] = ($pdtVals['referenceDocumentGUID'] ?? '') ?: 'n/a';
-            $pdtVals['category'] = ($pdtVals['category'] ?? '') ?: 'Construção';
-            return DB::table(self::PDT)->insertGetId(array_merge($pdtVals, [
-                'GUID' => GuidGenerator::generateUnique(),
+            $pdtGuid = GuidGenerator::generateUnique();
+            $id = DB::table(self::PDT)->insertGetId(array_merge($pdtVals, [
+                'GUID' => $pdtGuid,
                 'constructionObjectGUID' => $coGuid,
                 'status' => 'Preview', 'versionNumber' => 1, 'revisionNumber' => 0,
                 'descriptionEn' => $pdtVals['descriptionEn'] ?? '', 'descriptionPt' => $pdtVals['descriptionPt'] ?? '',
@@ -93,6 +131,15 @@ class PdtCreateController extends Controller
                 'created_at' => $today, 'updated_at' => $today,
                 'depreciationExplanation' => null, 'depreciationDate' => null,
             ]), 'Id');
+
+            if ($parent) {
+                app(RelationshipService::class)->relate(
+                    EntityRelationship::TYPE_PDT, $pdtGuid, EntityRelationship::REL_IS_SUBTYPE_OF,
+                    EntityRelationship::TYPE_PDT, $parent->GUID
+                );
+            }
+
+            return $id;
         });
 
         $message = 'Draft PDT created. Add groups and properties, then publish.';

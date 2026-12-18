@@ -342,7 +342,7 @@ test('publishing a brand-new template also publishes its new construction object
     $co = F::constructionObject('Preview');
     $pdtId = DB::table('productdatatemplates')->insertGetId([
         'GUID' => F::guid(), 'referenceDocumentGUID' => 'n/a', 'constructionObjectGUID' => $co,
-        'pdtNameEn' => 'Brand new', 'pdtNamePt' => 'Novo', 'category' => 'Construção', 'status' => 'Preview',
+        'pdtNameEn' => 'Brand new', 'pdtNamePt' => 'Novo', 'categoryCode' => '00', 'status' => 'Preview',
         'versionNumber' => 1, 'revisionNumber' => 0, 'dateOfRevision' => '2024-01-01', 'dateOfVersion' => '2024-01-01',
     ], 'Id');
     F::fill($pdtId, [2]);

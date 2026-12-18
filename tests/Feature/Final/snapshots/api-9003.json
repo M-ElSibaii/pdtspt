@@ -1211,7 +1211,7 @@
                 "updated_at": "2024-01-01",
                 "created_at": "2024-01-01",
                 "status": "Active",
-                "category": "Construção",
+                "categoryCode": "00",
                 "versionNumber": 2,
                 "revisionNumber": 0,
                 "descriptionEn": "Description of Clay brick",
@@ -1231,7 +1231,7 @@
                 "updated_at": "2024-01-01",
                 "created_at": "2024-01-01",
                 "status": "Active",
-                "category": "Construção",
+                "categoryCode": "00",
                 "versionNumber": 2,
                 "revisionNumber": 0,
                 "descriptionEn": "Description of Clay brick",
@@ -1247,7 +1247,9 @@
             "\u0000*\u0000dates": [],
             "\u0000*\u0000dateFormat": null,
             "\u0000*\u0000appends": [
-                "uri"
+                "uri",
+                "category_label_en",
+                "category_label_pt"
             ],
             "\u0000*\u0000dispatchesEvents": [],
             "\u0000*\u0000observables": [],

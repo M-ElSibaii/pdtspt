@@ -7,8 +7,47 @@ use Illuminate\Database\Eloquent\Model;
 
 class productdatatemplates extends Model
 {
-    /** Expose the canonical identifier on every serialized record. */
-    protected $appends = ['uri'];
+    /**
+     * Expose the canonical identifier on every serialized record, and the category label
+     * in both languages next to the category code.
+     */
+    protected $appends = ['uri', 'category_label_en', 'category_label_pt'];
+
+    /** The category label in the current app locale (pt => Portuguese, otherwise English). */
+    public function getCategoryLabelAttribute(): ?string
+    {
+        return \App\Support\PdtCategory::label($this->attributes['categoryCode'] ?? null);
+    }
+
+    public function getCategoryLabelEnAttribute(): ?string
+    {
+        return \App\Support\PdtCategory::label($this->attributes['categoryCode'] ?? null, 'en');
+    }
+
+    public function getCategoryLabelPtAttribute(): ?string
+    {
+        return \App\Support\PdtCategory::label($this->attributes['categoryCode'] ?? null, 'pt');
+    }
+
+    /**
+     * API shape: the field stays named `category`, its value is the code from categoryCode.
+     * The old ENUM column (present until migration B drops it) is never serialized.
+     */
+    public function toArray()
+    {
+        $out = [];
+        foreach (parent::toArray() as $key => $value) {
+            if ($key === \App\Support\PdtCategory::LEGACY_COLUMN) {
+                continue;
+            }
+            if ($key === \App\Support\PdtCategory::COLUMN) {
+                $key = 'category';
+            }
+            $out[$key] = $value;
+        }
+
+        return $out;
+    }
 
     /**
      * The record's canonical PDTs.pt identifier, appended to every serialization so

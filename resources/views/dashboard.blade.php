@@ -82,8 +82,8 @@
             cats: [],
             open: false,
             rows: @js($latestPDT->map(fn($p) => [
-                't' => mb_strtolower(trim(($p->pdtNamePt ?? '') . ' ' . ($p->pdtNameEn ?? '') . ' ' . Lg::t((string) $p->category))),
-                'c' => (string) $p->category,
+                't' => mb_strtolower(trim(($p->pdtNamePt ?? '') . ' ' . ($p->pdtNameEn ?? '') . ' ' . \App\Support\PdtCategory::display((string) $p->categoryCode))),
+                'c' => (string) $p->categoryCode,
             ])->values()),
             match(t, c) {
                 const q = this.search.trim().toLowerCase();
@@ -122,7 +122,7 @@
                         @foreach ($categories as $category)
                             <label>
                                 <input type="checkbox" value="{{ $category->category }}" x-model="cats">
-                                {{ Lg::t($category->category) }} <span class="c">{{ $category->count }}</span>
+                                {{ $category->label }} <span class="c">{{ $category->count }}</span>
                             </label>
                         @endforeach
                         <button type="button" class="pdl-filter-clear" x-show="cats.length" @click="cats = []">{{ Lg::t('Limpar filtros') }}</button>
@@ -182,7 +182,7 @@
                                 </x-dropdown>
                             @endif
                         </div>
-                        <div class="pdl-cat">{{ Lg::t($pdt->category) }}</div>
+                        <div class="pdl-cat" title="{{ \App\Support\PdtCategory::display($pdt->categoryCode) }}">{{ \App\Support\PdtCategory::label($pdt->categoryCode) ?? $pdt->categoryCode }}</div>
                         <div class="pdl-actions">
                             <a href="{{ route('pdtsdownload', ['pdtID' => $pdt->Id]) }}" class="pdl-btn">{{ Lg::t('Ver') }}</a>
                             <a href="{{ route('pdtssurvey', ['pdtID' => $pdt->Id]) }}" class="pdl-btn is-ghost">{{ Lg::t('Revisão') }}</a>

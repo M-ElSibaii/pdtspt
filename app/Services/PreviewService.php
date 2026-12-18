@@ -96,6 +96,12 @@ class PreviewService
     {
         $this->assertPreviewPdt($pdtId);
         $set = $this->only($attrs, $this->editableOf(self::PDT));
+        $col = \App\Support\PdtCategory::COLUMN;
+        if (array_key_exists($col, $set)) {
+            // A controlled list: blank means General; anything else must be a valid code.
+            $set[$col] = ($set[$col] ?? '') === '' ? \App\Support\PdtCategory::DEFAULT : $set[$col];
+            \App\Support\PdtCategory::assertValid($set[$col]);
+        }
         if ($set) {
             DB::table(self::PDT)->where('Id', $pdtId)->update($set);
         }

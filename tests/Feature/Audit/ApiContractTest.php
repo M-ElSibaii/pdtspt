@@ -20,7 +20,7 @@ const AUDIT_DICT_KEYS = ['Id', 'GUID', 'namePt', 'namePtSc', 'nameEn', 'nameEnSc
     'depreciationDate', 'uri'];
 const AUDIT_PDT_KEYS = ['Id', 'GUID', 'referenceDocumentGUID', 'pdtNameEn', 'pdtNamePt', 'dateOfRevision', 'dateOfVersion',
     'updated_at', 'created_at', 'status', 'category', 'versionNumber', 'revisionNumber', 'descriptionEn', 'descriptionPt',
-    'constructionObjectGUID', 'depreciationExplanation', 'depreciationDate', 'uri'];
+    'constructionObjectGUID', 'depreciationExplanation', 'depreciationDate', 'uri', 'category_label_en', 'category_label_pt'];
 const AUDIT_GOP_KEYS = ['Id', 'GUID', 'pdtId', 'referenceDocumentGUID', 'gopNameEn', 'gopNamePt', 'definitionEn', 'definitionPt',
     'status', 'dateOfCreation', 'dateofActivation', 'dateOfLastChange', 'dateOfRevision', 'dateOfVersion', 'versionNumber',
     'revisionNumber', 'listOfReplacedProperties', 'listOfReplacingProperties', 'relationToOtherDataDictionaries', 'creatorsLanguage',
@@ -262,7 +262,7 @@ test('master template 67 holds the digital product passport URL in "Dados de con
     DB::table('productdatatemplates')->insert([
         'Id' => 67, 'GUID' => '230d9954097541b793f2a1fddb8bd0ad', 'referenceDocumentGUID' => 'n/a', 'constructionObjectGUID' => $co,
         'pdtNameEn' => 'Master', 'pdtNamePt' => 'Mestre', 'descriptionEn' => 'Master', 'descriptionPt' => 'Mestre',
-        'category' => 'Construção', 'status' => 'Active', 'versionNumber' => 5, 'revisionNumber' => 0,
+        'categoryCode' => '00', 'status' => 'Active', 'versionNumber' => 5, 'revisionNumber' => 0,
         'dateOfRevision' => '2025-01-01', 'dateOfVersion' => '2025-01-01', 'created_at' => '2025-01-01', 'updated_at' => '2025-01-01',
     ]);
     $gopId = DB::table('groupofproperties')->insertGetId([

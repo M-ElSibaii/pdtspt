@@ -280,7 +280,7 @@ class VersioningService
         $pdtNameChanged = $this->anyChanged($pdt, $pdtAttrs, self::PDT_NAME);
         $gopAddedRemoved = !empty($addGops) || !empty($removeGops);
         $anythingNested = $gopAddedRemoved || !empty($gopEdits) || !empty($propEdits) || !empty($contextEdits)
-            || $this->anyChanged($pdt, $pdtAttrs, ['descriptionEn', 'descriptionPt', 'category', 'referenceDocumentGUID', 'constructionObjectGUID']);
+            || $this->anyChanged($pdt, $pdtAttrs, ['descriptionEn', 'descriptionPt', 'categoryCode', 'referenceDocumentGUID', 'constructionObjectGUID']);
 
         if (!$pdtNameChanged && !$anythingNested) {
             return $this->emptyPlan('pdt', $pdtId, 'No change staged — nothing to version.');
@@ -412,7 +412,8 @@ class VersioningService
         $pdtBump = $spec['pdtBump'] ?? 'revision';
         [$pv, $pr] = $this->nextVR($this->head(self::PDT, $pdt->GUID), $pdtBump);
         $pRef = 'P' . $pdt->Id;
-        $pVals = $this->cloneForNewVersion((array) $pdt, $spec['pdtOverrides'] ?? [], array_keys($spec['pdtOverrides'] ?? []), $pv, $pr);
+        // Copies categoryCode; never the old category column (see PdtCategory::withoutLegacy).
+        $pVals = $this->cloneForNewVersion(\App\Support\PdtCategory::withoutLegacy((array) $pdt), $spec['pdtOverrides'] ?? [], array_keys($spec['pdtOverrides'] ?? []), $pv, $pr);
         $ops[] = ['type' => 'insert', 'ref' => $pRef, 'table' => self::PDT, 'values' => $pVals];
         $summary[] = "CLONE PDT Id={$pdt->Id} → v{$pv}.{$pr} ({$pdtBump}); old kept as InActive snapshot";
 

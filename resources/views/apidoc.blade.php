@@ -246,6 +246,36 @@ https://pdts.pt/uri/{{ \App\Services\UriService::dictionaryVersion() }}/{entity}
                 <pre><code>GET /api/productDataTemplates</code></pre>
             </div>
 
+            <!-- PDT category -->
+            <h2 class="my-4 mt-8" id="pdt-category">{{ Lg::pick('Categoria do modelo de dados de produto', 'Product data template category') }}</h2>
+            <p class="mb-4">{{ Lg::pick(
+                'Cada modelo de dados de produto tem uma categoria de uma lista controlada. O campo category contém o código de dois caracteres (00 a 40); category_label_en e category_label_pt contêm a designação em inglês e em português. Os três campos são devolvidos por GET /api/productDataTemplates; em GET /api/{pdtID} o código consta do registo em bruto (_raw), na coluna categoryCode.',
+                'Every product data template has a category from a controlled list. The category field holds the two-character code (00 to 40); category_label_en and category_label_pt hold its label in English and Portuguese. All three fields are returned by GET /api/productDataTemplates; in GET /api/{pdtID} the code is in the raw record (_raw), as the column categoryCode.'
+            ) }}</p>
+            <ul class="mb-4 text-sm text-gray-700" style="list-style:disc; margin-left:1.25rem;">
+                <li>{{ Lg::pick('00 — Geral, reservado ao modelo mestre.', '00 — General, reserved for the Master PDT.') }}</li>
+                <li>{{ Lg::pick('01–36 — famílias de produtos do Anexo VII do Regulamento (UE) 2024/3110 (RPC).', '01–36 — the product families of Annex VII of Regulation (EU) 2024/3110 (CPR).') }}</li>
+                <li>{{ Lg::pick('37–40 — categorias da plataforma para modelos fora do RPC.', '37–40 — platform categories for templates outside the CPR.') }}</li>
+            </ul>
+            <div style="background-color: #F0F4F8;">
+                <pre><code>{
+    "category": "24",
+    "category_label_en": "Aggregates",
+    "category_label_pt": "Agregados"
+}</code></pre>
+            </div>
+            <details class="my-3 text-sm">
+                <summary class="cursor-pointer font-semibold">{{ Lg::pick('Lista completa de códigos', 'Full list of codes') }}</summary>
+                <table class="table table-sm mt-2">
+                    <thead><tr><th>code</th><th>category_label_en</th><th>category_label_pt</th></tr></thead>
+                    <tbody>
+                        @foreach (\App\Support\PdtCategory::all() as $code => $c)
+                            <tr><td><code>{{ $code }}</code></td><td>{{ $c['en'] }}</td><td>{{ $c['pt'] }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </details>
+
             <h2 class="my-4">{{ Lg::pick('Obter todas as propriedades do Dicionário de Dados', 'Get every data-dictionary property') }}</h2>
             <p class="mb-4">{{ Lg::pick('Retorna todas as propriedades do dicionário de dados dos modelos de dados do produto.', 'Returns every property in the data dictionary behind the product data templates.') }}</p>
             <div style="background-color: #F0F4F8;">

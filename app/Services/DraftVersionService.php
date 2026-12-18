@@ -107,7 +107,8 @@ class DraftVersionService
         $today = Carbon::today()->toDateString();
 
         $draftId = DB::transaction(function () use ($pdt, $today) {
-            $row = (array) $pdt;
+            // Copies categoryCode; never the old category column (see PdtCategory::withoutLegacy).
+            $row = \App\Support\PdtCategory::withoutLegacy((array) $pdt);
             unset($row['Id']);
             $row['status'] = VersioningService::ST_PREVIEW;
             $row['depreciationDate'] = null;
