@@ -81,15 +81,20 @@ test('files that are not raster images are refused', function () {
 });
 
 test('the repository image is the fallback, and can be hidden and shown again', function () {
-    $repoName = 'pdt-image-test-' . uniqid();
-    $repoFile = public_path('img/' . $repoName . '.png');
+    $tpl = F::pdt([1])['pdt'];
+    $repoFile = public_path('img/pdt/' . $tpl->GUID . '.png');
+    expect(File::exists($repoFile))->toBeFalse();
+    File::ensureDirectoryExists(dirname($repoFile));
     $src = pngUpload();
     File::copy($src->getRealPath(), $repoFile);
     try {
-        $tpl = F::pdt([1], ['pdtNameEn' => $repoName])['pdt'];
         $svc = app(PdtImageService::class);
         $this->actingAs(F::admin());
 
+        // Found by GUID in public/img/pdt, whatever the template is called.
+        expect($svc->info($tpl)['source'])->toBe('repository');
+        expect($svc->url($tpl))->toContain('img/pdt/' . $tpl->GUID . '.png');
+        $tpl->pdtNameEn = 'Renamed ' . uniqid();
         expect($svc->info($tpl)['source'])->toBe('repository');
 
         $this->post(route('admin.pdtImages.store', ['pdt' => $tpl->Id]), ['image' => pngUpload()]);

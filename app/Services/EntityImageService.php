@@ -7,13 +7,14 @@ use Illuminate\Support\Facades\File;
 use Intervention\Image\Facades\Image;
 
 /**
- * A picture for a record (template, dictionary property) that admins can change on the
- * live server without a commit. Two sources, checked in this order:
- *   1. an upload made from the admin pages: public/<URL_DIR>/<GUID>.png|jpg. The folder
- *      is git-ignored, so `git pull` on the server never touches these files;
- *   2. the image in the repository, public/img/<English name>.png (the original way).
+ * A picture for a record (template, dictionary property). Two sources, checked in this
+ * order, both named after the record's GUID:
+ *   1. an upload made from the admin pages on the live server: public/<URL_DIR>/<GUID>.png|jpg.
+ *      The folder is git-ignored, so `git pull` on the server never touches these files;
+ *   2. the image in the repository: public/<REPO_DIR>/<GUID>.png, committed and deployed
+ *      by `git pull`.
  *
- * Keyed by GUID, which every version of the record shares, so one picture serves the whole
+ * The GUID is shared by every version of the record, so one picture serves the whole
  * lineage and survives a rename. An admin can hide the repository image without deleting a
  * tracked file: a <GUID>.hidden marker in the upload folder.
  */
@@ -21,16 +22,26 @@ abstract class EntityImageService
 {
     /** Upload folder under public/, git-ignored. */
     public const URL_DIR = '';
-    /** Column holding the English name, for the repository image img/<name>.png. */
-    protected const NAME_FIELD = '';
+    /** Repository folder under public/, committed: <GUID>.png. */
+    public const REPO_DIR = '';
     public const MAX_SIDE = 1600;
     private const EXTS = ['png', 'jpg'];
 
     private string $dir;
+    private string $repoDir;
 
-    public function __construct(?string $dir = null)
+    public function __construct(?string $dir = null, ?string $repoDir = null)
     {
         $this->dir = $dir ?? public_path(static::URL_DIR);
+        $this->repoDir = $repoDir ?? public_path(static::REPO_DIR);
+    }
+
+    /** Where the repository image of this record lives, relative to public/ (for admin hints). */
+    public function repoPath(object $row): ?string
+    {
+        $key = $this->key($row);
+
+        return $key === null ? null : static::REPO_DIR . '/' . $key . '.png';
     }
 
     /** The image URL to show for this record, or null when it has none. */
@@ -56,7 +67,7 @@ abstract class EntityImageService
                     'repository' => $repoFile !== null, 'hidden' => $hidden];
         }
         if ($repoFile && !$hidden) {
-            return ['source' => 'repository', 'url' => $this->versioned('img/' . basename($repoFile), $repoFile),
+            return ['source' => 'repository', 'url' => $this->versioned(static::REPO_DIR . '/' . basename($repoFile), $repoFile),
                     'repository' => true, 'hidden' => false];
         }
 
@@ -139,11 +150,11 @@ abstract class EntityImageService
 
     private function repoFile(object $row): ?string
     {
-        $name = (string) ($row->{static::NAME_FIELD} ?? '');
-        if ($name === '' || str_contains($name, '/') || str_contains($name, '\\') || str_contains($name, '..')) {
+        $key = $this->key($row);
+        if ($key === null) {
             return null;
         }
-        $f = public_path('img/' . $name . '.png');
+        $f = $this->repoDir . '/' . $key . '.png';
 
         return is_file($f) ? $f : null;
     }

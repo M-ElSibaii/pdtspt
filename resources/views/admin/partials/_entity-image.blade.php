@@ -9,7 +9,8 @@
      keep their unsaved edits. --}}
 @php
     $isPdt = $kind === 'pdt';
-    $img = $img ?? app($isPdt ? \App\Services\PdtImageService::class : \App\Services\PropertyImageService::class)->info($record);
+    $imgSvc = app($isPdt ? \App\Services\PdtImageService::class : \App\Services\PropertyImageService::class);
+    $img = $img ?? $imgSvc->info($record);
     $compact = $compact ?? false;
     $name = (string) ($isPdt ? $record->pdtNameEn : $record->nameEn);
     $routeBase = $isPdt ? 'admin.pdtImages' : 'admin.propertyImages';
@@ -41,7 +42,7 @@
                 @if ($img['repository'])<span class="adm-muted">replaces the image in the repository</span>@endif
             @elseif ($img['source'] === 'repository')
                 <span class="adm-pill is-neutral">From repository</span>
-                <span class="adm-muted adm-mono">public/img/{{ $name }}.png</span>
+                <span class="adm-muted adm-mono">public/{{ $imgSvc->repoPath($record) }}</span>
             @elseif ($img['hidden'])
                 <span class="adm-pill is-inactive">Hidden</span> <span class="adm-muted">the repository image is hidden</span>
             @else

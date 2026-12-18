@@ -124,3 +124,30 @@ test('creating a template refuses a bad picture before creating anything', funct
 
     expect(DB::table('productdatatemplates')->where('pdtNameEn', 'Bad picture')->exists())->toBeFalse();
 });
+
+test('the repository picture of a property is found by GUID in public/img/property', function () {
+    $repoDir = storage_path('framework/testing/prop-repo-' . uniqid());
+    File::ensureDirectoryExists($repoDir);
+    try {
+        $svc = new PropertyImageService($this->propDir, $repoDir);
+        expect($svc->url($this->dict))->toBeNull();
+
+        $src = UploadedFile::fake()->image('p.png', 10, 10);
+        File::copy($src->getRealPath(), $repoDir . '/' . $this->dict->GUID . '.png');
+        expect($svc->info($this->dict)['source'])->toBe('repository');
+        expect($svc->url($this->dict))->toContain('img/property/' . $this->dict->GUID . '.png');
+        expect($svc->repoPath($this->dict))->toBe('img/property/' . $this->dict->GUID . '.png');
+    } finally {
+        File::deleteDirectory($repoDir);
+    }
+});
+
+test('every committed repository picture is named after a GUID', function () {
+    foreach (['pdt', 'property'] as $folder) {
+        $files = File::files(public_path('img/' . $folder));
+        expect($files)->not->toBeEmpty();
+        foreach ($files as $f) {
+            expect($f->getFilename())->toMatch('/^[0-9a-f]{32}\.png$/');
+        }
+    }
+});

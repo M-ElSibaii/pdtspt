@@ -71,6 +71,14 @@ The site stays in maintenance mode, and the old column is still there. Send the 
 You can also bring the site back with `php artisan up` before then. The new code does not
 use the old column, so it works with the column still present.
 
+## Images are now named by GUID
+
+`git pull` moves the template and property pictures from `public/img/<English name>.png` to
+`public/img/pdt/<GUID>.png` and `public/img/property/<GUID>.png` (mapping in
+`docs/image-guid-map.csv`). Nothing to run. Admin uploads in `public/img/pdt-uploads` and
+`public/img/property-uploads` are not tracked and are not touched. Logos and other site
+images stay in `public/img`. A picture now follows its record through renames.
+
 ## Checks after deployment
 
 - `php artisan migrate:status` lists both migrations as **Ran**.
