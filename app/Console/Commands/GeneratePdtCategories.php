@@ -104,6 +104,15 @@ class GeneratePdtCategories extends Command
         return $php . "];\n";
     }
 
+    /**
+     * Whether a config file's contents are what render() makes. Line endings are ignored:
+     * a Windows checkout (core.autocrlf) turns the committed LF file into CRLF.
+     */
+    public static function matches(?string $current, string $expected): bool
+    {
+        return $current !== null && str_replace("\r\n", "\n", $current) === $expected;
+    }
+
     public function handle(): int
     {
         try {
@@ -116,7 +125,7 @@ class GeneratePdtCategories extends Command
 
         $current = is_file(self::configPath()) ? file_get_contents(self::configPath()) : null;
         if ($this->option('check')) {
-            if ($current === $expected) {
+            if (self::matches($current, $expected)) {
                 $this->info('config/pdt_categories.php matches pdt_categories.csv.');
 
                 return self::SUCCESS;

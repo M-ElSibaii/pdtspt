@@ -270,7 +270,10 @@ class VersioningService
             throw new \RuntimeException("PDT Id {$pdtId} is not Active.");
         }
 
+        // A new version / revision keeps the PDT's object type (shared, ISO 23387 model A):
+        // a staged constructionObjectGUID is ignored, never copied into the clone.
         $pdtAttrs   = $staged['pdt']['attributes'] ?? [];
+        unset($pdtAttrs['constructionObjectGUID']);
         $removeGops = array_map('intval', $staged['removeGopIds'] ?? []);
         $addGops    = $staged['addGops'] ?? [];
         $gopEdits   = $staged['gopEdits'] ?? [];
@@ -280,7 +283,7 @@ class VersioningService
         $pdtNameChanged = $this->anyChanged($pdt, $pdtAttrs, self::PDT_NAME);
         $gopAddedRemoved = !empty($addGops) || !empty($removeGops);
         $anythingNested = $gopAddedRemoved || !empty($gopEdits) || !empty($propEdits) || !empty($contextEdits)
-            || $this->anyChanged($pdt, $pdtAttrs, ['descriptionEn', 'descriptionPt', 'categoryCode', 'referenceDocumentGUID', 'constructionObjectGUID']);
+            || $this->anyChanged($pdt, $pdtAttrs, ['descriptionEn', 'descriptionPt', 'categoryCode', 'referenceDocumentGUID']);
 
         if (!$pdtNameChanged && !$anythingNested) {
             return $this->emptyPlan('pdt', $pdtId, 'No change staged — nothing to version.');

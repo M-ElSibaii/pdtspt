@@ -153,11 +153,13 @@
                         <summary class="pe-gop-sum">
                             <span class="pe-chev" aria-hidden="true"></span>
                             <span class="pe-gop-title"><strong>Template details</strong>
-                                <span class="adm-muted adm-small">name, description, category, construction object, reference document, relationships</span></span>
+                                <span class="adm-muted adm-small">name, description, category, object type, reference document, relationships</span></span>
                             @if ($isVersion && $diff['pdtChanges'])<span class="adm-pill is-modified">changed</span>@endif
                         </summary>
                         <div class="pe-gop-body js-pdt-attrs">
-                            @include('admin.partials._attr-fields', ['fields' => $pdtFields, 'values' => (array) $pdt, 'prefix' => 'pdt', 'idAttr' => 'pdt'])
+                            {{-- A new version keeps its template's object type (shared object types, ISO 23387 model A). --}}
+                            @include('admin.partials._attr-fields', ['fields' => $pdtFields, 'values' => (array) $pdt, 'prefix' => 'pdt', 'idAttr' => 'pdt', 'lockedFields' => $isVersion ? ['constructionObjectGUID'] : []])
+                            @if ($isVersion)<p class="adm-muted adm-small mt-1">The object type stays the one of the published version: a new version or revision never changes it.</p>@endif
                             <div class="mt-3 flex items-center gap-3">
                                 <button type="button" class="adm-btn is-sm js-save-pdt">Save template details</button>
                                 <span class="js-pdt-status adm-small"></span>

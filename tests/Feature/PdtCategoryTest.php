@@ -28,7 +28,8 @@ function categoryCsv(array $lines): string
 test('config/pdt_categories.php is exactly what the generator makes from pdt_categories.csv', function () {
     $expected = GeneratePdtCategories::render(GeneratePdtCategories::parse(GeneratePdtCategories::csvPath()));
 
-    expect(file_get_contents(GeneratePdtCategories::configPath()))->toBe($expected);
+    expect(str_replace("\r\n", "\n", file_get_contents(GeneratePdtCategories::configPath())))->toBe($expected);
+    expect(GeneratePdtCategories::matches(file_get_contents(GeneratePdtCategories::configPath()), $expected))->toBeTrue();
     $this->artisan('pdt:categories-generate --check')->assertSuccessful();
 });
 

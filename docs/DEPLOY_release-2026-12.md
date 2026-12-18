@@ -1,20 +1,27 @@
-# Deploying the PDT category change
+# Deploying release 2026-12
 
 > **Deploy only after Mohamad confirms the production database update (categoryCode filled and object types updated). If deployed before, migration A would fill categoryCode from the old ENUM instead of the reviewed codes.**
 
-This release changes how a template's category is stored. The new column
-`productdatatemplates.categoryCode` (a code from `00` to `40`) replaces the old column
-`productdatatemplates.category` (a list of Portuguese names).
+This release has two changes:
 
-The site owner has already added `categoryCode` to the production database and filled it
-for every row. This deployment installs the code that uses it, then removes the old column.
+1. **PDT categories.** A template's category is stored as a code from `00` to `40`
+   in a new column, `productdatatemplates.categoryCode`. It replaces the old column
+   `productdatatemplates.category` (a list of Portuguese names), which this deployment drops.
+2. **Shared object types.** One object type (`constructionobjects`) can be used by many
+   templates. New templates choose an existing Active object type. New versions and
+   revisions keep the object type of their template. This change has no migration.
+
+The site owner updates the production database before the deployment: the
+`categoryCode` column is added and filled for every row, and the object types are
+merged, with the unused ones set to InActive. This deployment installs the code that
+uses that data, then removes the old category column.
 
 ## Before you start
 
 **Back up the database.** Migration B drops a column, and that cannot be undone without the backup.
 
 ```
-mysqldump --single-transaction --routines <database> > pdtspt_before_categories.sql
+mysqldump --single-transaction --routines <database> > pdtspt_before_release-2026-12.sql
 ```
 
 ## Steps
@@ -56,6 +63,8 @@ use the old column, so it works with the column still present.
 - The PDT list (`/dashboard`) shows a category for each template, and its Categories filter works.
 - `GET /api/productDataTemplates` returns `category` as a two-digit code, plus
   `category_label_en` and `category_label_pt`.
+- Admin → Create a PDT: the Object type list offers only Active object types.
+- The page of an object type lists the templates that use it.
 
 ## Rolling back
 
