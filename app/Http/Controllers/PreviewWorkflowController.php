@@ -81,6 +81,8 @@ class PreviewWorkflowController extends Controller
         }
         if (empty($row['constructionObjectGUID'])) {
             $row['constructionObjectGUID'] = null;
+        } elseif (!\App\Services\ConObjs::isActive($row['constructionObjectGUID'])) {
+            return redirect()->back()->withInput()->with('error', 'Choose an Active object type.');
         }
 
         try {

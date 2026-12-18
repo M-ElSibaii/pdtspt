@@ -46,7 +46,7 @@
                 </table>
 
                 <div class="flex py-2">
-                    <h4><strong>{{ Lg::pick('Modelos de dados deste objeto:', 'Data templates of this object:') }}</strong></h4>
+                    <h4><strong>{{ Lg::pick('Modelos de dados que usam este tipo de objeto', 'Data templates that use this object type') }} ({{ $templates->count() }})</strong></h4>
                 </div>
                 <table id="tblprop" cellpadding="0" cellspacing="0">
                     <tr>

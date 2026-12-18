@@ -94,10 +94,34 @@ class PreviewService
 
     public function editPdtAttributes(int $pdtId, array $attrs): void
     {
-        $this->assertPreviewPdt($pdtId);
+        $pdt = $this->assertPreviewPdt($pdtId);
         $set = $this->only($attrs, $this->editableOf(self::PDT));
+        if (array_key_exists('constructionObjectGUID', $set)) {
+            $this->assertObjectTypeChange($pdt, $set['constructionObjectGUID']);
+        }
         if ($set) {
             DB::table(self::PDT)->where('Id', $pdtId)->update($set);
+        }
+    }
+
+    /**
+     * Object types are shared (ISO 23387:2025 model A). A new-version draft keeps the object
+     * type of its published version; a brand-new draft may pick another one, but only an
+     * Active object type. Posting the current value again is always fine.
+     */
+    private function assertObjectTypeChange(object $pdt, $guid): void
+    {
+        $guid = (string) ($guid ?? '');
+        if ($guid === (string) ($pdt->constructionObjectGUID ?? '')) {
+            return;
+        }
+        $isVersionDraft = DB::table(self::PDT)->where('GUID', $pdt->GUID)->where('Id', '<>', $pdt->Id)
+            ->where('status', '<>', self::ST_PREVIEW)->exists();
+        if ($isVersionDraft) {
+            throw new \RuntimeException('A new version or revision keeps the object type of its template; it cannot be changed here.');
+        }
+        if (!ConObjs::isActive($guid)) {
+            throw new \RuntimeException('Choose an Active object type.');
         }
     }
 
