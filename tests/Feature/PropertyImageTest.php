@@ -105,7 +105,7 @@ test('creating a template can include its picture', function () {
 
     $this->post(route('admin.pdt.create.store'), [
         'co_mode' => 'existing', 'constructionObjectGUID' => $co,
-        'pdt' => ['pdtNameEn' => 'Pictured thing', 'pdtNamePt' => 'Coisa com imagem', 'descriptionEn' => 'd', 'descriptionPt' => 'd', 'category' => 'Construção'],
+        'pdt' => ['pdtNameEn' => 'Pictured thing', 'pdtNamePt' => 'Coisa com imagem', 'descriptionEn' => 'd', 'descriptionPt' => 'd', 'categoryCode' => '00'],
         'image' => UploadedFile::fake()->image('new.jpg', 50, 40),
     ])->assertRedirect()->assertSessionHas('success');
 
@@ -118,7 +118,7 @@ test('creating a template refuses a bad picture before creating anything', funct
     $this->actingAs(F::admin());
     $this->post(route('admin.pdt.create.store'), [
         'co_mode' => 'existing', 'constructionObjectGUID' => F::constructionObject(),
-        'pdt' => ['pdtNameEn' => 'Bad picture', 'pdtNamePt' => 'Imagem má', 'descriptionEn' => 'd', 'descriptionPt' => 'd', 'category' => 'Construção'],
+        'pdt' => ['pdtNameEn' => 'Bad picture', 'pdtNamePt' => 'Imagem má', 'descriptionEn' => 'd', 'descriptionPt' => 'd', 'categoryCode' => '00'],
         'image' => UploadedFile::fake()->createWithContent('x.png', 'not an image'),
     ])->assertSessionHasErrors('image');
 

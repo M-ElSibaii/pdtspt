@@ -1,0 +1,42 @@
+code,label_en,label_pt,scope
+00,General,Geral,general
+01,"Precast normal, lightweight, and autoclaved aerated concrete products","Produtos pré-fabricados de betão normal, betão leve ou betão celular autoclavado",cpr
+02,"Doors, windows, shutters, gates and related building hardware","Portas, janelas, portadas, portões e ferragens correspondentes",cpr
+03,"Membranes, including liquid applied and kits","Membranas, incluindo membranas aplicadas em forma líquida e kits",cpr
+04,Thermal insulation products; composite insulating kits/systems,Produtos de isolamento térmico; kits/sistemas compósitos de isolamento,cpr
+05,Structural bearings; pins for structural joints,Aparelhos de apoio estruturais; cavilhas para juntas estruturais,cpr
+06,"Chimneys, flues and specific products","Chaminés, condutas de fumo e produtos específicos",cpr
+07,Gypsum products,Produtos de gesso,cpr
+08,"Geotextiles, geomembranes and related products","Geotêxteis, geomembranas e produtos afins",cpr
+09,"Curtain walling, cladding and structural sealant glazing","Fachadas-cortina, revestimentos e vidros estruturais colados",cpr
+10,Fixed fire fighting equipment,Equipamento fixo de combate a incêndios,cpr
+11,Sanitary appliances,Aparelhos sanitários,cpr
+12,Circulation fixtures: road equipment,Equipamentos de circulação: equipamento rodoviário,cpr
+13,Structural timber products and ancillaries,Produtos de madeira para estruturas e respetivos acessórios,cpr
+14,Wood-based panels and elements,Painéis e elementos à base de madeira,cpr
+15,"Cement, building limes and other hydraulic binders","Cimento, cal de construção e outros ligantes hidráulicos",cpr
+16,Reinforcing and prestressing steel for concrete and ancillaries; post-tensioning kits,Aço para armaduras de betão armado e de pré-esforço e acessórios; kits de pré-esforço,cpr
+17,"Masonry and related products: masonry units, mortars and ancillaries","Alvenaria e produtos conexos: elementos de alvenaria, argamassas e acessórios",cpr
+18,Waste water engineering products,Produtos para sistemas de águas residuais,cpr
+19,Floorings,Revestimentos de pisos,cpr
+20,Structural metallic products and ancillaries,Produtos metálicos para estruturas e acessórios,cpr
+21,Internal and external wall and ceiling finishes; internal partition kits,Acabamentos de paredes e tetos interiores e exteriores; kits de divisórias interiores,cpr
+22,"Roof coverings, roof lights, roof windows and ancillary products; roof kits","Revestimentos de coberturas, claraboias, janelas de cobertura e produtos acessórios; kits para coberturas",cpr
+23,Road construction products,Produtos para construção de estradas,cpr
+24,Aggregates,Agregados,cpr
+25,Construction adhesives,Colas para a construção,cpr
+26,"Products related to concrete, mortar and grout","Produtos para betão, argamassas e caldas de injeção",cpr
+27,Space heating appliances,Aparelhos de aquecimento ambiente,cpr
+28,"Pipes, tanks and ancillaries not in contact with water intended for human consumption","Tubagens, reservatórios e acessórios não destinados ao contacto com água para consumo humano",cpr
+29,Construction products in contact with water intended for human consumption,Produtos de construção destinados ao contacto com água para consumo humano,cpr
+30,"Flat glass, profiled glass and glass block products","Vidro plano, vidro perfilado e produtos de blocos de vidro",cpr
+31,"Power, control and communication cables","Cabos de energia, de controlo e de comunicação",cpr
+32,Sealants for joints,Selantes para juntas,cpr
+33,Fixings,Fixações,cpr
+34,"Building kits, units and prefabricated elements","Kits de construção, unidades e elementos pré-fabricados",cpr
+35,"Fire stopping, fire sealing and fire protective products; fire retardant products","Produtos corta-fogo, de selagem contra o fogo e de proteção contra o fogo; produtos retardadores de fogo",cpr
+36,Fixed ladders,Escadas fixas,cpr
+37,Building elements,Elementos de construção,platform
+38,Building services equipment,Equipamentos de instalações técnicas,platform
+39,Transport infrastructure,Infraestruturas de transporte,platform
+40,Geotechnical works and site data,Obras geotécnicas e dados do terreno,platform

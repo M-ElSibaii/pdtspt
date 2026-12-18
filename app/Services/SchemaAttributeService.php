@@ -82,6 +82,7 @@ class SchemaAttributeService
         'referenceDocumentGUID' => 'Reference document',
         'constructionObjectGUID' => 'Object Type',
         'relationToOtherDataDictionaries' => 'Mapping (relation to other data dictionaries)',
+        'categoryCode' => 'Category',
     ];
 
     /** Columns that are the element's name/description — surfaced outside the expander. */
@@ -90,6 +91,15 @@ class SchemaAttributeService
         'pdtNameEn', 'pdtNamePt', 'gopNameEn', 'gopNamePt',
         'nameEnSc', 'namePtSc', 'nameEn', 'namePt',
         'descriptionEn', 'descriptionPt', 'definitionEn', 'definitionPt',
+        'categoryCode',
+    ];
+
+    /**
+     * Columns that may still exist in a database but are never shown or written: the old
+     * free-text PDT category ENUM, replaced by categoryCode and dropped by migration B.
+     */
+    private const HIDDEN = [
+        'productdatatemplates' => [\App\Support\PdtCategory::LEGACY_COLUMN],
     ];
 
     /** @var array<string,array> per-table descriptor cache */
@@ -114,6 +124,9 @@ class SchemaAttributeService
         $out = [];
         foreach (DB::select("SHOW COLUMNS FROM `{$table}`") as $c) {
             $name = $c->Field;
+            if (in_array($name, self::HIDDEN[$table] ?? [], true)) {
+                continue;
+            }
             $system = in_array($name, self::SYSTEM, true);
             $isAuto = Str::contains((string) $c->Extra, 'auto_increment');
             $dbMandatory = ($c->Null === 'NO' && $c->Default === null && !$isAuto);
@@ -122,12 +135,15 @@ class SchemaAttributeService
             // User must fill it only when it is NOT auto-managed.
             $userMandatory = !$system && ($dbMandatory || $ruleMandatory);
 
+            // The PDT category is a controlled list held in config, not in the column type.
+            $isCategory = $table === 'productdatatemplates' && $name === \App\Support\PdtCategory::COLUMN;
+
             $out[] = [
                 'name'            => $name,
                 'label'           => self::LABELS[$name] ?? Str::headline($name),
                 'type'            => $c->Type,
-                'inputKind'       => $this->inputKind($c->Type, $name),
-                'enum'            => $this->parseEnum($c->Type),
+                'inputKind'       => $isCategory ? 'category' : $this->inputKind($c->Type, $name),
+                'enum'            => $isCategory ? \App\Support\PdtCategory::codes() : $this->parseEnum($c->Type),
                 'system'          => $system,
                 'mandatory'       => $userMandatory,
                 'mandatoryReason' => $userMandatory ? ($dbMandatory ? 'db' : 'rule') : null,

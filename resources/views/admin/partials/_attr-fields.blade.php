@@ -16,12 +16,15 @@
     // $editableOverride: null = default (system fields locked, rest editable). An array =
     // ONLY those field names are editable; everything else is shown read-only (Mode 2).
     $editableOverride = $editableOverride ?? null;
+    // $lockedFields: field names shown read-only on top of the system fields (e.g. the
+    // object type of a new-version draft, which keeps its template's object type).
+    $lockedFields = $lockedFields ?? [];
     $primary = collect($fields)->filter(fn($f) => $f['primary'] && !$f['system']);
     $rest    = collect($fields)->reject(fn($f) => $f['primary'] && !$f['system']);
 
     if (!function_exists('_peField')) {
         /** Render one schema field as an input/select/textarea (locked => read-only). */
-        function _peField(array $f, string $prefix, string $idAttr, array $values, array $enums = [], ?array $editableOverride = null): string
+        function _peField(array $f, string $prefix, string $idAttr, array $values, array $enums = [], ?array $editableOverride = null, array $lockedFields = []): string
         {
             $name = $f['name'];
             $val = $values[$name] ?? '';
@@ -42,11 +45,17 @@
             }
 
             // Locked = system field, or (in override mode) not on the allow-list.
-            $locked = $f['system'] || ($editableOverride !== null && !in_array($name, $editableOverride, true));
+            $locked = $f['system'] || ($editableOverride !== null && !in_array($name, $editableOverride, true))
+                || in_array($name, $lockedFields, true);
             if ($locked) {
                 $ph = $f['system'] ? 'auto-managed' : 'read-only';
+                $shown = match (true) {
+                    $f['inputKind'] === 'category' && $val !== '' => \App\Support\PdtCategory::display($val),
+                    $name === 'constructionObjectGUID' => \App\Services\ConObjs::label($val) ?? $val,
+                    default => $val,
+                };
                 return '<input class="w-full border rounded p-2 text-sm bg-gray-100 text-gray-500" value="'
-                    . e($val) . '" placeholder="' . $ph . '" readonly disabled>';
+                    . e($shown) . '" placeholder="' . $ph . '" readonly disabled>';
             }
 
             $req = $f['mandatory'] ? 'required' : '';
@@ -69,6 +78,7 @@
                 foreach ($opts as $o) {
                     if ((string) $o->GUID === (string) $val) { $curLabel = $o->label; break; }
                 }
+                if ($curLabel === '' && !$isRef) { $curLabel = (string) \App\Services\ConObjs::label($val); }
                 if ($curLabel === '' && $val !== '' && $val !== 'n/a') { $curLabel = $val; }
                 $dl = \App\Support\AttrDatalists::lookup($isRef);
                 $search = '<input type="text" class="js-lookup-search w-full border rounded p-2 text-sm" list="' . e($listId)
@@ -99,6 +109,23 @@
             }
 
             switch ($f['inputKind']) {
+                case 'category':
+                    // PDT category: "code – label" in the page language, grouped
+                    // 00 / 01-36 CPR / 37-40 platform. Blank means General (00).
+                    $cur = (string) ($val === '' || $val === null ? \App\Support\PdtCategory::DEFAULT : $val);
+                    $html = '<select ' . $common . '>';
+                    if (!\App\Support\PdtCategory::isValid($cur)) {
+                        $html .= '<option value="' . e($cur) . '" selected>' . e($cur) . ' (not a valid category)</option>';
+                    }
+                    foreach (\App\Support\PdtCategory::groupedOptions() as $group => $opts) {
+                        $html .= '<optgroup label="' . e($group) . '">';
+                        foreach ($opts as $code => $text) {
+                            $sel = $cur === (string) $code ? ' selected' : '';
+                            $html .= '<option value="' . e($code) . '"' . $sel . '>' . e($text) . '</option>';
+                        }
+                        $html .= '</optgroup>';
+                    }
+                    return $html . '</select>';
                 case 'select':
                     $opts = $f['mandatory'] ? '' : '<option value=""></option>';
                     foreach (($f['enum'] ?? []) as $o) {
@@ -125,7 +152,7 @@
             <label class="block text-xs font-semibold mb-1">
                 {{ $f['label'] }}@if($f['mandatory']) <span class="text-red-600">*</span>@endif
             </label>
-            {!! _peField($f, $prefix, $idAttr, $values, $enums, $editableOverride) !!}
+            {!! _peField($f, $prefix, $idAttr, $values, $enums, $editableOverride, $lockedFields) !!}
         </div>
     @endforeach
 </div>
@@ -139,7 +166,7 @@
                     {{ $f['label'] }}@if($f['mandatory']) <span class="text-red-600">*</span>@endif
                     @if($f['system'])<span class="text-xs text-gray-400">(auto)</span>@endif
                 </label>
-                {!! _peField($f, $prefix, $idAttr, $values, $enums, $editableOverride) !!}
+                {!! _peField($f, $prefix, $idAttr, $values, $enums, $editableOverride, $lockedFields) !!}
             </div>
         @endforeach
     </div>

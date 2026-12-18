@@ -14,6 +14,7 @@ use App\Models\constructionobjects;
 use App\Models\propertiesdatadictionaries;
 use App\Models\referencedocuments;
 use App\Support\Lineage;
+use App\Support\PdtCategory;
 use App\Support\Lang as Lg;
 use Carbon\Carbon;
 
@@ -157,8 +158,15 @@ class ProductdatatemplatesController extends Controller
         // Version drafts in progress, keyed by GUID — only surfaced to admins by the view.
         $drafts = $lineages->map(fn($rows) => Lineage::versionDraft($rows))->filter();
 
-        $categories = $latestPDT->groupBy('category')
-            ->map(fn($rows, $category) => (object) ['category' => $category, 'count' => $rows->count()])
+        // Category filter: one entry per code in use, sorted by code, labelled in the
+        // page language ("code – label").
+        $categories = $latestPDT->groupBy(fn($p) => (string) $p->categoryCode)
+            ->map(fn($rows, $category) => (object) [
+                'category' => (string) $category,
+                'label' => PdtCategory::display((string) $category),
+                'count' => $rows->count(),
+            ])
+            ->sortKeys(SORT_STRING)
             ->values();
 
         // The per-row "other versions" dropdown lists published history only.
@@ -251,8 +259,8 @@ class ProductdatatemplatesController extends Controller
                 'name'        => (string) (Lg::f($pdt, 'pdtName') ?? ''),
                 'altName'     => (string) ((Lg::isEn() ? $pdt->pdtNamePt : $pdt->pdtNameEn) ?? ''),
                 'description' => (string) (Lg::f($pdt, 'description') ?? ''),
-                'category'    => (string) $pdt->category,
-                'categoryLabel' => Lg::t((string) $pdt->category),
+                'category'    => (string) $pdt->categoryCode,
+                'categoryLabel' => PdtCategory::display((string) $pdt->categoryCode),
                 'version'     => 'V' . $pdt->versionNumber . '.' . $pdt->revisionNumber,
                 'status'      => $pdt->status,
                 'image'       => $image,
