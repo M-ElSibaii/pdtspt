@@ -1,5 +1,7 @@
 # Deploying the PDT category change
 
+> **Deploy only after Mohamad confirms the production database update (categoryCode filled and object types updated). If deployed before, migration A would fill categoryCode from the old ENUM instead of the reviewed codes.**
+
 This release changes how a template's category is stored. The new column
 `productdatatemplates.categoryCode` (a code from `00` to `40`) replaces the old column
 `productdatatemplates.category` (a list of Portuguese names).
